@@ -127,6 +127,14 @@ export default function Footer() {
                 Nandi Softech Solutions
               </a>
             </span>
+            <span className="footer-sep" aria-hidden="true">·</span>
+            <Link
+              to="/admin/login"
+              className="footer-admin-link"
+              title="Administrator login"
+            >
+              Admin
+            </Link>
           </div>
         </div>
       </div>
