@@ -6,6 +6,7 @@ import '../../pages/admin/Admin.css';
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: 'bi-speedometer2', end: true },
   { to: '/admin/bookings', label: 'Bookings', icon: 'bi-calendar-check' },
+  { to: '/admin/videos', label: 'Videos', icon: 'bi-camera-video' },
 ];
 
 export default function AdminLayout({ admin, children }) {

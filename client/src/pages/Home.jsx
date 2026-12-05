@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { images, testimonials, faqs } from '../data/siteContent.js';
+import { publicVideos } from '../lib/adminApi';
 import './Home.css';
 
 /* -------------------------------------------------------------------------- */
@@ -40,6 +41,11 @@ const problemCards = [
 const storyImages = [images.nature, images.bowl, images.method, images.hero];
 
 /* -------------------------------------------------------------------------- */
+/*  API BASE — for building absolute URLs for uploaded videos                   */
+/* -------------------------------------------------------------------------- */
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/api$/, '');
+
+/* -------------------------------------------------------------------------- */
 /*  SCROLL REVEAL HOOK                                                         */
 /* -------------------------------------------------------------------------- */
 function useReveal() {
@@ -65,9 +71,6 @@ function useReveal() {
   return [ref, visible];
 }
 
-/* -------------------------------------------------------------------------- */
-/*  REVEAL WRAPPER                                                             */
-/* -------------------------------------------------------------------------- */
 function Reveal({ children, delay = 0, className = '' }) {
   const [ref, visible] = useReveal();
   return (
@@ -122,6 +125,61 @@ function FAQ() {
 /*  HOME PAGE                                                                  */
 /* -------------------------------------------------------------------------- */
 export default function Home() {
+  /* ---- Videos state ---- */
+  const [videos, setVideos] = useState([]);
+  const [videosLoading, setVideosLoading] = useState(true);
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  useEffect(() => {
+    publicVideos
+      .list()
+      .then((data) => setVideos((data.items || []).slice(0, 4)))
+      .catch(() => setVideos([]))
+      .finally(() => setVideosLoading(false));
+  }, []);
+
+  /* Close modal on Escape */
+  useEffect(() => {
+    if (!activeVideo) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActiveVideo(null);
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [activeVideo]);
+
+  /* ---- Helper: resolve video thumbnail ---- */
+  function videoThumb(v, index) {
+    if (v.embed?.thumbnail) {
+      return v.embed.thumbnail.startsWith('/')
+        ? `${API_BASE}${v.embed.thumbnail}`
+        : v.embed.thumbnail;
+    }
+    if (v.thumbnailUrl) {
+      return v.thumbnailUrl.startsWith('/')
+        ? `${API_BASE}${v.thumbnailUrl}`
+        : v.thumbnailUrl;
+    }
+    return storyImages[index % storyImages.length];
+  }
+
+  /* ---- Helper: play handler ---- */
+  function handlePlay(v) {
+    if (v.embed?.isExternal) {
+      window.open(
+        v.embed.watchUrl || v.embed.embedUrl,
+        '_blank',
+        'noopener'
+      );
+    } else {
+      setActiveVideo(v);
+    }
+  }
+
   return (
     <>
       <Navbar />
@@ -134,7 +192,6 @@ export default function Home() {
 
           <div className="container hero-container">
             <div className="row align-items-center gy-5">
-
               <div className="col-lg-6 hero-copy">
                 <div className="eyebrow">
                   <span /> A CONVERSATION THAT STARTS WITH YOU
@@ -185,7 +242,6 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
@@ -250,7 +306,6 @@ export default function Home() {
         <section className="method-section section-pad" id="method">
           <div className="container">
             <div className="row align-items-center gy-5">
-
               <div className="col-lg-5">
                 <Reveal>
                   <div className="image-frame">
@@ -290,12 +345,11 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-
             </div>
           </div>
         </section>
 
-        {/* ============================ STORIES ============================ */}
+        {/* ============================ STORIES (REAL VIDEOS) ============== */}
         <section className="section-pad stories-section" id="stories">
           <div className="container">
             <Reveal>
@@ -306,37 +360,84 @@ export default function Home() {
               />
             </Reveal>
 
-            <div className="row g-4 mt-4">
-              {testimonials.map((t, i) => (
-                <div className="col-md-6 col-lg-3" key={t.title}>
-                  <Reveal delay={i * 100}>
-                    <div className="video-card">
-                      <div
-                        className="video-placeholder"
-                        style={{
-                          backgroundImage: `linear-gradient(180deg, transparent 30%, rgba(26,18,11,.78) 100%), url(${storyImages[i]})`,
-                        }}
+            {videosLoading ? (
+              <div className="stories-home-loading">Loading stories…</div>
+            ) : videos.length > 0 ? (
+              <div className="row g-4 mt-4">
+                {videos.map((v, i) => (
+                  <div className="col-md-6 col-lg-3" key={v._id}>
+                    <Reveal delay={i * 100}>
+                      <button
+                        className="video-card"
+                        onClick={() => handlePlay(v)}
+                        type="button"
+                        aria-label={`Play video: ${v.title}`}
                       >
-                        <span className="play-button">
-                          <i className="bi bi-play-fill" aria-hidden="true" />
-                        </span>
-                        <small className="video-badge">VIDEO COMING SOON</small>
+                        <div
+                          className="video-placeholder"
+                          style={{
+                            backgroundImage: `linear-gradient(180deg, transparent 30%, rgba(26,18,11,.78) 100%), url(${videoThumb(v, i)})`,
+                          }}
+                        >
+                          <span className="play-button">
+                            <i className="bi bi-play-fill" aria-hidden="true" />
+                          </span>
+                          {v.duration && (
+                            <small className="video-badge">{v.duration}</small>
+                          )}
+                        </div>
+                        <div className="video-info">
+                          <h3>{v.title}</h3>
+                          {v.description && <p>{v.description}</p>}
+                          {(v.authorName || v.authorLocation) && (
+                            <small className="video-author">
+                              {v.authorName}
+                              {v.authorName && v.authorLocation && ' · '}
+                              {v.authorLocation}
+                            </small>
+                          )}
+                        </div>
+                      </button>
+                    </Reveal>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              /* Fallback — if no videos, show original placeholders */
+              <div className="row g-4 mt-4">
+                {testimonials.map((t, i) => (
+                  <div className="col-md-6 col-lg-3" key={t.title}>
+                    <Reveal delay={i * 100}>
+                      <div className="video-card">
+                        <div
+                          className="video-placeholder"
+                          style={{
+                            backgroundImage: `linear-gradient(180deg, transparent 30%, rgba(26,18,11,.78) 100%), url(${storyImages[i]})`,
+                          }}
+                        >
+                          <span className="play-button">
+                            <i className="bi bi-play-fill" aria-hidden="true" />
+                          </span>
+                          <small className="video-badge">VIDEO COMING SOON</small>
+                        </div>
+                        <div className="video-info">
+                          <h3>{t.title}</h3>
+                          <p>{t.description}</p>
+                        </div>
                       </div>
-                      <div className="video-info">
-                        <h3>{t.title}</h3>
-                        <p>{t.description}</p>
-                      </div>
-                    </div>
-                  </Reveal>
-                </div>
-              ))}
-            </div>
+                    </Reveal>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <Reveal delay={200}>
-              <p className="stories-note">
-                Video placeholders only. Add verified testimonials and obtain
-                permission before publishing.
-              </p>
+              <div className="stories-home-cta">
+                <Link to="/stories" className="btn-view-all-stories">
+                  View all stories
+                  <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
+                </Link>
+              </div>
             </Reveal>
           </div>
         </section>
@@ -345,7 +446,6 @@ export default function Home() {
         <section className="guide-section section-pad" id="guide">
           <div className="container">
             <div className="row align-items-center gy-5">
-
               <div className="col-lg-5">
                 <Reveal>
                   <div className="portrait-wrap">
@@ -390,7 +490,6 @@ export default function Home() {
                   </Link>
                 </Reveal>
               </div>
-
             </div>
           </div>
         </section>
@@ -573,6 +672,53 @@ export default function Home() {
         Book discovery call · ₹199
         <i className="bi bi-arrow-up-right" aria-hidden="true" />
       </Link>
+
+      {/* ============================ VIDEO MODAL ========================== */}
+      {activeVideo && (
+        <div
+          className="story-modal"
+          onClick={() => setActiveVideo(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeVideo.title}
+        >
+          <button
+            className="story-modal-close"
+            onClick={() => setActiveVideo(null)}
+            aria-label="Close video"
+          >
+            <i className="bi bi-x-lg" aria-hidden="true" />
+          </button>
+          <div
+            className="story-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="story-modal-video">
+              <video
+                src={
+                  activeVideo.embed?.embedUrl?.startsWith('/')
+                    ? `${API_BASE}${activeVideo.embed.embedUrl}`
+                    : activeVideo.embed?.embedUrl
+                }
+                controls
+                autoPlay
+                style={{ width: '100%', height: '100%' }}
+              />
+            </div>
+            <div className="story-modal-info">
+              <h3>{activeVideo.title}</h3>
+              {activeVideo.description && <p>{activeVideo.description}</p>}
+              {(activeVideo.authorName || activeVideo.authorLocation) && (
+                <small>
+                  {activeVideo.authorName}
+                  {activeVideo.authorName && activeVideo.authorLocation && ' · '}
+                  {activeVideo.authorLocation}
+                </small>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

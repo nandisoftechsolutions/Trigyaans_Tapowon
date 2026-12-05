@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Navbar.css';
@@ -10,20 +11,31 @@ export default function Navbar() {
 
   // Premium scroll effect
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [open]);
 
   return (
     <nav
-      className={`navbar navbar-expand-lg site-nav sticky-top ${scrolled ? 'is-scrolled' : ''}`}
+      className={`navbar navbar-expand-lg site-nav sticky-top ${
+        scrolled ? 'is-scrolled' : ''
+      }`}
     >
       <div className="container nav-container">
 
@@ -41,7 +53,9 @@ export default function Navbar() {
               className="brand-logo"
             />
           </span>
+
           <span className="brand-divider" aria-hidden="true" />
+
           <span className="brand-text">
             <span className="brand-name">TRIGYAANS</span>
             <span className="brand-sub">TAPOWON</span>
@@ -50,9 +64,11 @@ export default function Navbar() {
 
         {/* ================= CUSTOM HAMBURGER ================= */}
         <button
-          className={`navbar-toggler custom-toggler ${open ? 'is-active' : ''}`}
+          className={`navbar-toggler custom-toggler ${
+            open ? 'is-active' : ''
+          }`}
           type="button"
-          aria-label="Toggle navigation"
+          aria-label={open ? 'Close navigation' : 'Toggle navigation'}
           aria-expanded={open}
           aria-controls="mainNavbar"
           onClick={() => setOpen(!open)}
@@ -68,23 +84,70 @@ export default function Navbar() {
           className={`collapse navbar-collapse ${open ? 'show' : ''}`}
         >
           <div className="navbar-nav ms-auto align-items-lg-center nav-links-wrap">
-            <a className="nav-link fancy-link" href="/#method" onClick={closeMenu}>
+
+            <a
+              className="nav-link fancy-link"
+              href="/#method"
+              onClick={closeMenu}
+            >
               <span>The Method</span>
             </a>
-            <a className="nav-link fancy-link" href="/#guide" onClick={closeMenu}>
+
+            <a
+              className="nav-link fancy-link"
+              href="/#guide"
+              onClick={closeMenu}
+            >
               <span>Meet TharaSachin</span>
             </a>
-            <a className="nav-link fancy-link" href="/#stories" onClick={closeMenu}>
+
+            <a
+              className="nav-link fancy-link"
+              href="/#stories"
+              onClick={closeMenu}
+            >
               <span>Stories</span>
             </a>
-            <a className="nav-link fancy-link" href="/#faq" onClick={closeMenu}>
+
+            <a
+              className="nav-link fancy-link"
+              href="/#faq"
+              onClick={closeMenu}
+            >
               <span>FAQs</span>
             </a>
 
-            <Link className="btn btn-gold-cta nav-cta" to="/book" onClick={closeMenu}>
-              Book a discovery call
-              <i className="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
+            {/* ABOUT PAGE */}
+            <Link
+              className="nav-link fancy-link"
+              to="/about"
+              onClick={closeMenu}
+            >
+              <span>About</span>
             </Link>
+
+            {/* CONTACT PAGE */}
+            <Link
+              className="nav-link fancy-link"
+              to="/contact"
+              onClick={closeMenu}
+            >
+              <span>Contact</span>
+            </Link>
+
+            {/* BOOKING CTA */}
+            <Link
+              className="btn btn-gold-cta nav-cta"
+              to="/book"
+              onClick={closeMenu}
+            >
+              Book a discovery call
+              <i
+                className="bi bi-arrow-up-right ms-1"
+                aria-hidden="true"
+              ></i>
+            </Link>
+
           </div>
         </div>
       </div>

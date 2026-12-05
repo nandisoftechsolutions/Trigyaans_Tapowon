@@ -4,10 +4,20 @@ import Home from './pages/Home.jsx';
 import Book from './pages/Book.jsx';
 import Legal from './pages/Legal.jsx';
 
+/* 🆕 Public pages */
+import Stories from './pages/Stories.jsx';
+import About from './pages/About.jsx';       // ← NEW
+import Contact from './pages/Contact.jsx';   // ← NEW
+
+/* 🆕 Public widgets */
+import BookingToast from './components/BookingToast.jsx';
+
 /* 🆕 Admin pages */
 import AdminLogin from './pages/admin/Login.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import AdminBookings from './pages/admin/Bookings.jsx';
+import AdminVideos from './pages/admin/Videos.jsx';
+import AdminVideoForm from './pages/admin/VideoForm.jsx';
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import ProtectedRoute from './components/admin/ProtectedRoute.jsx';
 
@@ -20,7 +30,6 @@ function ScrollToTop() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Skip scroll-to-top on admin routes — they have their own scroll containers
     if (pathname.startsWith('/admin')) return;
     window.scrollTo({
       top: 0,
@@ -40,18 +49,13 @@ function AdminShortcut() {
 
   useEffect(() => {
     const handler = (e) => {
-      // Trigger: Ctrl+Shift+A or Cmd+Shift+A
       if (
         (e.ctrlKey || e.metaKey) &&
         e.shiftKey &&
         e.key.toLowerCase() === 'a'
       ) {
         e.preventDefault();
-
-        // Already inside /admin? Do nothing.
         if (window.location.pathname.startsWith('/admin')) return;
-
-        // Navigate to login
         navigate('/admin/login');
       }
     };
@@ -61,6 +65,15 @@ function AdminShortcut() {
   }, [navigate, location.pathname]);
 
   return null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  PUBLIC TOAST — hidden on admin routes                                      */
+/* -------------------------------------------------------------------------- */
+function PublicToast() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return null;
+  return <BookingToast />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -115,12 +128,16 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <AdminShortcut />   {/* 🆕 Secret admin access — Ctrl+Shift+A */}
+      <AdminShortcut />   {/* Secret admin access — Ctrl+Shift+A */}
+      <PublicToast />     {/* Social proof notifications */}
 
       <Routes>
         {/* ============ PUBLIC ROUTES ============ */}
         <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />            {/* 🆕 NEW */}
         <Route path="/book" element={<Book />} />
+        <Route path="/stories" element={<Stories />} />
+        <Route path="/contact" element={<Contact />} />        {/* 🆕 NEW */}
         <Route path="/privacy" element={<Legal type="privacy" />} />
         <Route path="/terms" element={<Legal type="terms" />} />
         <Route path="/refund" element={<Legal type="refund" />} />
@@ -145,6 +162,38 @@ export default function App() {
             <ProtectedRoute>
               <AdminLayout>
                 <AdminBookings />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Videos admin routes */}
+        <Route
+          path="/admin/videos"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminVideos />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/videos/new"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminVideoForm />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/videos/:id/edit"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminVideoForm />
               </AdminLayout>
             </ProtectedRoute>
           }
