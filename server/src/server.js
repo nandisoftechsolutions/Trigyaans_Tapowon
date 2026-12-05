@@ -1,4 +1,6 @@
+
 import 'dotenv/config';
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,41 +14,114 @@ import bookingRoutes from './routes/bookings.js';
 import razorpayRoutes from './routes/razorpay.js';
 import adminRoutes from './routes/admin.js';
 import videoRoutes from './routes/videos.js';
+import contactRoutes from './routes/contact.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
+const PORT = process.env.PORT || 5000;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const IS_PRODUCTION = NODE_ENV === 'production';
+
 /* =========================================================
-   SECURITY & MIDDLEWARE
+   REQUIRED ENVIRONMENT VARIABLES
    ========================================================= */
-// Loosen Helmet's CORP for uploaded files so the frontend on
-// port 5173 can <video src="http://localhost:5000/uploads/...">.
+
+if (!process.env.MONGODB_URI) {
+  console.error('ERROR: MONGODB_URI is missing.');
+  process.exit(1);
+}
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error(
+    'ERROR: JWT_SECRET is missing or too short. Use a strong secret of at least 32 characters.'
+  );
+  process.exit(1);
+}
+
+if (!process.env.CLIENT_ORIGIN) {
+  console.error('ERROR: CLIENT_ORIGIN is missing.');
+  process.exit(1);
+}
+
+if (
+  !process.env.RAZORPAY_KEY_ID ||
+  !process.env.RAZORPAY_KEY_SECRET
+) {
+  console.warn(
+    'WARNING: Razorpay credentials are missing. Payment endpoints may fail.'
+  );
+}
+
+/* =========================================================
+   TRUST PROXY
+   Required for Render and other reverse-proxy hosting.
+   ========================================================= */
+
+if (IS_PRODUCTION) {
+  app.set('trust proxy', 1);
+}
+
+/* =========================================================
+   CORS CONFIGURATION
+   Supports local development and Netlify production.
+   ========================================================= */
+
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow server-to-server requests and local tools without Origin.
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      const normalizedOrigin = origin.replace(/\/$/, '');
+
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      console.warn(`Blocked CORS origin: ${origin}`);
+
+      return callback(new Error('Origin not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+/* =========================================================
+   SECURITY MIDDLEWARE
+   ========================================================= */
+
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin',
+    },
     crossOriginEmbedderPolicy: false,
   })
 );
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN?.split(',') || 'http://localhost:5173',
-    credentials: true,
-  })
-);
-
 /* =========================================================
-   STATIC UPLOADS — serve /uploads/* from disk
-   MUST be mounted BEFORE express.json() and the API routes.
+   STATIC VIDEO UPLOADS
+   NOTE: Render local disk is temporary unless using a
+   Persistent Disk or external media storage.
    ========================================================= */
+
 const uploadsDir = path.resolve(__dirname, '../uploads');
 
-// Ensure the folder exists so express.static doesn't 404 silently
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
-  console.log(`📁 Created uploads directory: ${uploadsDir}`);
+  console.log(`Uploads directory created: ${uploadsDir}`);
 }
 
 app.use(
@@ -55,34 +130,60 @@ app.use(
     maxAge: '7d',
     fallthrough: true,
     setHeaders(res) {
-      // Let the frontend embed these files freely
-      res.set('Cross-Origin-Resource-Policy', 'cross-origin');
-      res.set('Access-Control-Allow-Origin', '*');
+      res.setHeader(
+        'Cross-Origin-Resource-Policy',
+        'cross-origin'
+      );
+
+      res.setHeader(
+        'Access-Control-Allow-Origin',
+        '*'
+      );
     },
+  })
+);
+
+/* =========================================================
+   RAZORPAY WEBHOOK RAW BODY
+   Must be registered BEFORE express.json().
+   ========================================================= */
+
+app.use(
+  '/api/razorpay/webhook',
+  express.raw({
+    type: 'application/json',
   })
 );
 
 /* =========================================================
    BODY PARSING
    ========================================================= */
-// Razorpay webhook needs raw body — mount BEFORE express.json()
+
 app.use(
-  '/api/razorpay/webhook',
-  express.raw({ type: 'application/json' })
+  express.json({
+    limit: '1mb',
+  })
 );
 
-// Slightly raised limit so admin JSON payloads are safe;
-// multipart uploads bypass this limit (multer handles them).
-app.use(express.json({ limit: '1mb' }));
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: '1mb',
+  })
+);
 
 /* =========================================================
    RATE LIMITING
    ========================================================= */
+
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 200,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  message: {
+    message: 'Too many requests. Please try again later.',
+  },
 });
 
 const paymentLimiter = rateLimit({
@@ -90,130 +191,228 @@ const paymentLimiter = rateLimit({
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { message: 'Too many payment attempts. Please try again later.' },
+  message: {
+    message: 'Too many payment attempts. Please try again later.',
+  },
 });
 
-app.use('/api/', generalLimiter);
+// Do not rate-limit health checks.
+app.use('/api/', (req, res, next) => {
+  if (req.path === '/health') {
+    return next();
+  }
+
+  return generalLimiter(req, res, next);
+});
 
 /* =========================================================
    HEALTH CHECK
    ========================================================= */
-app.get('/api/health', (_req, res) =>
-  res.json({
-    status: 'ok',
+
+app.get('/api/health', (_req, res) => {
+  const databaseConnected =
+    mongoose.connection.readyState === 1;
+
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    status: databaseConnected ? 'ok' : 'database_unavailable',
     service: 'trigyaans-tapowon-api',
+    environment: NODE_ENV,
+    database: databaseConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
-  })
-);
+  });
+});
 
 /* =========================================================
-   ROUTES
+   API ROUTES
    ========================================================= */
+
 app.use('/api/bookings', bookingRoutes);
+
+app.use('/api/contact', contactRoutes);
+
 app.use('/api/videos', videoRoutes);
-app.use('/api/razorpay', paymentLimiter, razorpayRoutes);
+
+app.use(
+  '/api/razorpay',
+  paymentLimiter,
+  razorpayRoutes
+);
+
 app.use('/api/admin', adminRoutes);
+
+/* =========================================================
+   ROOT ROUTE
+   ========================================================= */
+
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Trigyaans Tapowon API is running',
+    health: '/api/health',
+  });
+});
 
 /* =========================================================
    404 HANDLER
    ========================================================= */
+
 app.use((req, res) => {
-  res.status(404).json({ message: `Route ${req.originalUrl} not found` });
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.originalUrl} not found`,
+  });
 });
 
 /* =========================================================
    GLOBAL ERROR HANDLER
    ========================================================= */
+
 app.use((err, _req, res, _next) => {
-  console.error('[ERROR]', err);
+  console.error('[API ERROR]', err);
+
+  if (res.headersSent) {
+    return;
+  }
+
+  // CORS errors
+  if (err.message === 'Origin not allowed by CORS') {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied by CORS policy.',
+    });
+  }
 
   // Multer upload errors
   if (err.name === 'MulterError') {
     return res.status(400).json({
+      success: false,
       message: `Upload error: ${err.message}`,
     });
   }
 
+  // Mongoose validation errors
   if (err.name === 'ValidationError') {
     return res.status(400).json({
+      success: false,
       message: 'Validation failed',
-      errors: Object.values(err.errors).map((e) => e.message),
+      errors: Object.values(err.errors).map(
+        (error) => error.message
+      ),
     });
   }
 
+  // Duplicate MongoDB entries
   if (err.code === 11000) {
     return res.status(409).json({
+      success: false,
       message: 'Duplicate entry',
       fields: err.keyValue,
     });
   }
 
-  if (err.name === 'JsonWebTokenError' || err.name === 'UnauthorizedError') {
-    return res.status(401).json({ message: 'Unauthorized' });
+  // Authentication errors
+  if (
+    err.name === 'JsonWebTokenError' ||
+    err.name === 'UnauthorizedError' ||
+    err.name === 'TokenExpiredError'
+  ) {
+    return res.status(401).json({
+      success: false,
+      message: 'Unauthorized. Please login again.',
+    });
   }
 
-  res.status(err.status || 500).json({
-    message:
-      process.env.NODE_ENV === 'production'
-        ? 'Something went wrong. Please try again.'
-        : err.message,
+  // File upload validation
+  if (err.name === 'MulterError') {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+
+  const statusCode = err.status || err.statusCode || 500;
+
+  return res.status(statusCode).json({
+    success: false,
+    message: IS_PRODUCTION
+      ? 'Something went wrong. Please try again.'
+      : err.message,
   });
 });
 
 /* =========================================================
-   STARTUP VALIDATION
-   ========================================================= */
-const port = process.env.PORT || 5000;
-
-if (!process.env.MONGODB_URI) {
-  console.error(
-    '❌ MONGODB_URI is missing. Copy .env.example to .env and configure it.'
-  );
-  process.exit(1);
-}
-
-if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-  console.warn(
-    '⚠️  Razorpay keys missing. Payment endpoints will fail until configured.'
-  );
-}
-
-if (!process.env.JWT_SECRET) {
-  console.warn(
-    '⚠️  JWT_SECRET is missing. Admin login will use an insecure default.\n' +
-    '    Generate one with:\n' +
-    '    node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"'
-  );
-}
-
-/* =========================================================
    DATABASE + SERVER START
    ========================================================= */
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('✅ MongoDB connected');
-    app.listen(port, () => {
-      console.log(`🚀 API listening on port ${port}`);
-      console.log(`   Health  → http://localhost:${port}/api/health`);
-      console.log(`   Videos  → http://localhost:${port}/api/videos`);
-      console.log(`   Uploads → http://localhost:${port}/uploads/`);
-      console.log(`   Admin   → http://localhost:${port}/api/admin/login`);
+
+let server;
+
+const startServer = async () => {
+  try {
+    console.log('Connecting to MongoDB...');
+
+    await mongoose.connect(process.env.MONGODB_URI);
+
+    console.log('MongoDB connected successfully.');
+
+    server = app.listen(PORT, '0.0.0.0', () => {
+      console.log('--------------------------------------');
+      console.log('TRIGYAANS TAPOWON API');
+      console.log('--------------------------------------');
+      console.log(`Environment : ${NODE_ENV}`);
+      console.log(`Port        : ${PORT}`);
+      console.log(`Health      : /api/health`);
+      console.log(`Bookings    : /api/bookings`);
+      console.log(`Contact     : /api/contact`);
+      console.log(`Videos      : /api/videos`);
+      console.log(`Payments    : /api/razorpay`);
+      console.log(`Admin       : /api/admin`);
+      console.log('--------------------------------------');
     });
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB connection failed:', err.message);
+  } catch (error) {
+    console.error('SERVER STARTUP FAILED:', error.message);
     process.exit(1);
-  });
+  }
+};
 
 /* =========================================================
    GRACEFUL SHUTDOWN
    ========================================================= */
+
+let isShuttingDown = false;
+
 const shutdown = async (signal) => {
-  console.log(`\n${signal} received — shutting down gracefully…`);
-  await mongoose.connection.close();
-  process.exit(0);
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
+
+  console.log(`${signal} received. Shutting down...`);
+
+  try {
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => {
+          if (error) reject(error);
+          else resolve();
+        });
+      });
+    }
+
+    await mongoose.connection.close();
+
+    console.log('Server shutdown completed.');
+    process.exit(0);
+  } catch (error) {
+    console.error('Shutdown error:', error);
+    process.exit(1);
+  }
 };
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+/* =========================================================
+   START APPLICATION
+   ========================================================= */
+
+startServer();
