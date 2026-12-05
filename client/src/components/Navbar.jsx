@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Navbar.css';
@@ -38,7 +37,6 @@ export default function Navbar() {
       }`}
     >
       <div className="container nav-container">
-
         {/* ================= BRAND LOCKUP ================= */}
         <Link
           className="navbar-brand brand-lockup"
@@ -84,39 +82,6 @@ export default function Navbar() {
           className={`collapse navbar-collapse ${open ? 'show' : ''}`}
         >
           <div className="navbar-nav ms-auto align-items-lg-center nav-links-wrap">
-
-            <a
-              className="nav-link fancy-link"
-              href="/#method"
-              onClick={closeMenu}
-            >
-              <span>The Method</span>
-            </a>
-
-            <a
-              className="nav-link fancy-link"
-              href="/#guide"
-              onClick={closeMenu}
-            >
-              <span>Meet TharaSachin</span>
-            </a>
-
-            <a
-              className="nav-link fancy-link"
-              href="/#stories"
-              onClick={closeMenu}
-            >
-              <span>Stories</span>
-            </a>
-
-            <a
-              className="nav-link fancy-link"
-              href="/#faq"
-              onClick={closeMenu}
-            >
-              <span>FAQs</span>
-            </a>
-
             {/* ABOUT PAGE */}
             <Link
               className="nav-link fancy-link"
@@ -124,6 +89,24 @@ export default function Navbar() {
               onClick={closeMenu}
             >
               <span>About</span>
+            </Link>
+
+            {/* BLOG PAGE */}
+            <Link
+              className="nav-link fancy-link"
+              to="/blog"
+              onClick={closeMenu}
+            >
+              <span>Journal</span>
+            </Link>
+
+            {/* STORIES PAGE */}
+            <Link
+              className="nav-link fancy-link"
+              to="/stories"
+              onClick={closeMenu}
+            >
+              <span>Stories</span>
             </Link>
 
             {/* CONTACT PAGE */}
@@ -147,7 +130,6 @@ export default function Navbar() {
                 aria-hidden="true"
               ></i>
             </Link>
-
           </div>
         </div>
       </div>

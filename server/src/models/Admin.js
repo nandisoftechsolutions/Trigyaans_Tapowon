@@ -20,6 +20,16 @@ const adminSchema = new mongoose.Schema(
     },
     lastLoginAt: { type: Date, default: null },
     isActive: { type: Boolean, default: true },
+
+    /* 🆕 Track who created this admin (for audit trail) */
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Admin',
+      default: null,
+    },
+
+    /* 🆕 Track when password was last changed */
+    passwordChangedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
@@ -29,6 +39,7 @@ adminSchema.pre('save', async function (next) {
   if (!this.isModified('passwordHash')) return next();
   const salt = await bcrypt.genSalt(12);
   this.passwordHash = await bcrypt.hash(this.passwordHash, salt);
+  this.passwordChangedAt = new Date();
   next();
 });
 
@@ -46,7 +57,10 @@ adminSchema.methods.toSafeJSON = function () {
     role: this.role,
     isActive: this.isActive,
     lastLoginAt: this.lastLoginAt,
+    passwordChangedAt: this.passwordChangedAt,
+    createdBy: this.createdBy,
     createdAt: this.createdAt,
+    updatedAt: this.updatedAt,
   };
 };
 

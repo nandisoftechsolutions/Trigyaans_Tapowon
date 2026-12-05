@@ -4,20 +4,26 @@ import Home from './pages/Home.jsx';
 import Book from './pages/Book.jsx';
 import Legal from './pages/Legal.jsx';
 
-/* 🆕 Public pages */
+/* Public pages */
 import Stories from './pages/Stories.jsx';
-import About from './pages/About.jsx';       // ← NEW
-import Contact from './pages/Contact.jsx';   // ← NEW
+import About from './pages/About.jsx';
+import Contact from './pages/Contact.jsx';
+import Blog from './pages/Blog.jsx';
+import BlogPost from './pages/BlogPost.jsx';
 
-/* 🆕 Public widgets */
+/* Public widgets */
 import BookingToast from './components/BookingToast.jsx';
 
-/* 🆕 Admin pages */
+/* Admin pages */
 import AdminLogin from './pages/admin/Login.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import AdminBookings from './pages/admin/Bookings.jsx';
 import AdminVideos from './pages/admin/Videos.jsx';
 import AdminVideoForm from './pages/admin/VideoForm.jsx';
+import AdminBlogs from './pages/admin/Blogs.jsx';
+import AdminBlogForm from './pages/admin/BlogForm.jsx';
+import AdminUsers from './pages/admin/Admins.jsx';
+import AdminUserForm from './pages/admin/AdminForm.jsx';
 import AdminLayout from './components/admin/AdminLayout.jsx';
 import ProtectedRoute from './components/admin/ProtectedRoute.jsx';
 
@@ -134,10 +140,12 @@ export default function App() {
       <Routes>
         {/* ============ PUBLIC ROUTES ============ */}
         <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />            {/* 🆕 NEW */}
+        <Route path="/about" element={<About />} />
         <Route path="/book" element={<Book />} />
         <Route path="/stories" element={<Stories />} />
-        <Route path="/contact" element={<Contact />} />        {/* 🆕 NEW */}
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/privacy" element={<Legal type="privacy" />} />
         <Route path="/terms" element={<Legal type="terms" />} />
         <Route path="/refund" element={<Legal type="refund" />} />
@@ -194,6 +202,70 @@ export default function App() {
             <ProtectedRoute>
               <AdminLayout>
                 <AdminVideoForm />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Blogs admin routes */}
+        <Route
+          path="/admin/blogs"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminBlogs />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/blogs/new"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminBlogForm />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/blogs/:id/edit"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminBlogForm />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ============ ADMIN USERS (superadmin only) ============ */}
+        <Route
+          path="/admin/admins"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminUsers />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/admins/new"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminUserForm />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/admins/:id/edit"
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminUserForm />
               </AdminLayout>
             </ProtectedRoute>
           }

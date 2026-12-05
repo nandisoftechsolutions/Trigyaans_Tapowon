@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
@@ -111,7 +110,6 @@ export default function About() {
       <Navbar />
 
       <main className="about-page">
-
         {/* ============================== HERO ============================== */}
 
         <section className="ab-hero">
@@ -120,11 +118,9 @@ export default function About() {
 
           <div className="container ab-hero-container">
             <div className="row align-items-center gy-5">
-
               {/* HERO CONTENT */}
 
               <div className="col-lg-6 ab-hero-copy">
-
                 <div className="eyebrow">
                   <span />
                   ABOUT TRIGYAANS TAPOWON
@@ -144,7 +140,6 @@ export default function About() {
                 </p>
 
                 <div className="ab-hero-actions">
-
                   <Link to="/book" className="ab-btn-primary">
                     Begin with a conversation
                     <i
@@ -156,7 +151,6 @@ export default function About() {
                   <Link to="/stories" className="ab-btn-secondary">
                     Read stories
                   </Link>
-
                 </div>
               </div>
 
@@ -164,27 +158,18 @@ export default function About() {
 
               <div className="col-lg-6">
                 <div className="ab-hero-visual-wrap">
-
                   <div className="ab-hero-visual">
-
                     <img
                       src={images.portrait}
                       alt="TharaSachin MMJ, founder of Trigyaans Tapowon"
                     />
 
-                    <div
-                      className="ab-hero-overlay"
-                      aria-hidden="true"
-                    />
+                    <div className="ab-hero-overlay" aria-hidden="true" />
 
                     {/* FOUNDER CAPTION */}
 
                     <div className="ab-hero-caption">
-
-                      <span
-                        className="ab-caption-mark"
-                        aria-hidden="true"
-                      >
+                      <span className="ab-caption-mark" aria-hidden="true">
                         ✦
                       </span>
 
@@ -192,9 +177,7 @@ export default function About() {
                         <strong>THARASACHIN MMJ</strong>
                         <small>Founder · Trigyojas Architect</small>
                       </div>
-
                     </div>
-
                   </div>
 
                   {/* PREMIUM FLOATING LOGO BADGE */}
@@ -203,9 +186,7 @@ export default function About() {
                     className="ab-floating-brand"
                     aria-label="Trigyaans Tapowon brand logo"
                   >
-
                     <div className="ab-floating-brand-inner">
-
                       <div className="ab-floating-logo-frame">
                         <img
                           src="/brand-logo.webp"
@@ -218,29 +199,20 @@ export default function About() {
                           TRIGYAANS
                         </span>
 
-                        <span className="ab-floating-brand-sub">
-                          TAPOWON
-                        </span>
+                        <span className="ab-floating-brand-sub">TAPOWON</span>
                       </div>
 
                       <span className="ab-floating-brand-tagline">
                         Connecting Within. Growing Beyond.
                       </span>
-
                     </div>
-
                   </div>
 
                   {/* DECORATIVE GOLD ORBIT */}
 
-                  <div
-                    className="ab-brand-orbit"
-                    aria-hidden="true"
-                  />
-
+                  <div className="ab-brand-orbit" aria-hidden="true" />
                 </div>
               </div>
-
             </div>
           </div>
         </section>
@@ -249,7 +221,6 @@ export default function About() {
 
         <section className="ab-mission section-pad">
           <div className="container">
-
             <Reveal>
               <SectionHeading
                 eyebrow="OUR MISSION"
@@ -259,7 +230,6 @@ export default function About() {
             </Reveal>
 
             <div className="row g-4 mt-4">
-
               <div className="col-lg-4">
                 <Reveal delay={0}>
                   <div className="ab-mission-card">
@@ -279,8 +249,8 @@ export default function About() {
                     <div className="ab-mission-num">02</div>
                     <h3>Practice gently</h3>
                     <p>
-                      We offer guided practices that fit your pace — small
-                      daily steps that build real, sustainable change.
+                      We offer guided practices that fit your pace — small daily
+                      steps that build real, sustainable change.
                     </p>
                   </div>
                 </Reveal>
@@ -298,7 +268,6 @@ export default function About() {
                   </div>
                 </Reveal>
               </div>
-
             </div>
           </div>
         </section>
@@ -307,7 +276,6 @@ export default function About() {
 
         <section className="ab-values section-pad">
           <div className="container">
-
             <Reveal>
               <SectionHeading
                 eyebrow="WHAT WE STAND FOR"
@@ -317,27 +285,20 @@ export default function About() {
             </Reveal>
 
             <div className="row g-4 mt-4">
-
               {values.map((v, i) => (
                 <div className="col-md-6 col-lg-3" key={v.title}>
                   <Reveal delay={i * 100}>
                     <div className="ab-value-card">
-
                       <div className="ab-value-icon">
-                        <i
-                          className={`bi ${v.icon}`}
-                          aria-hidden="true"
-                        />
+                        <i className={`bi ${v.icon}`} aria-hidden="true" />
                       </div>
 
                       <h3>{v.title}</h3>
                       <p>{v.text}</p>
-
                     </div>
                   </Reveal>
                 </div>
               ))}
-
             </div>
           </div>
         </section>
@@ -346,30 +307,18 @@ export default function About() {
 
         <section className="ab-guide section-pad">
           <div className="container">
-
             <div className="row align-items-center gy-5">
-
               <div className="col-lg-5">
                 <Reveal>
-
                   <div className="ab-guide-portrait">
+                    <img src={images.portrait} alt="TharaSachin MMJ" />
 
-                    <img
-                      src={images.portrait}
-                      alt="TharaSachin MMJ"
-                    />
-
-                    <div className="ab-guide-tag">
-                      YOUR GUIDE
-                    </div>
-
+                    <div className="ab-guide-tag">YOUR GUIDE</div>
                   </div>
-
                 </Reveal>
               </div>
 
               <div className="col-lg-7 ps-lg-5">
-
                 <Reveal delay={100}>
                   <SectionHeading
                     centered={false}
@@ -380,7 +329,6 @@ export default function About() {
                 </Reveal>
 
                 <Reveal delay={150}>
-
                   <p className="ab-body-large">
                     TharaSachin's journey began not in a classroom, but in the
                     quiet spaces between life's harder questions — the ones that
@@ -389,9 +337,9 @@ export default function About() {
 
                   <p>
                     What began as personal exploration grew into formal training
-                    in Reiki, Theta Healing, Pranic Healing, Past Life Regression,
-                    and Magnified Healing. Alongside these, an MBA from Bangalore
-                    University gave structure to the intuition.
+                    in Reiki, Theta Healing, Pranic Healing, Past Life
+                    Regression, and Magnified Healing. Alongside these, an MBA
+                    from Bangalore University gave structure to the intuition.
                   </p>
 
                   <p>
@@ -400,11 +348,9 @@ export default function About() {
                     shaped by the belief that real change must be gentle,
                     grounded, and deeply human.
                   </p>
-
                 </Reveal>
 
                 <Reveal delay={200}>
-
                   <blockquote className="ab-quote">
                     "The first step is to understand where you are, what you
                     need, and whether this approach is a fit."
@@ -417,9 +363,7 @@ export default function About() {
                       aria-hidden="true"
                     />
                   </Link>
-
                 </Reveal>
-
               </div>
             </div>
           </div>
@@ -429,7 +373,6 @@ export default function About() {
 
         <section className="ab-journey section-pad">
           <div className="container">
-
             <Reveal>
               <SectionHeading
                 eyebrow="OUR JOURNEY"
@@ -439,12 +382,9 @@ export default function About() {
             </Reveal>
 
             <div className="ab-timeline mt-5">
-
               {milestones.map((m, i) => (
                 <Reveal key={m.year} delay={i * 120}>
-
                   <div className="ab-timeline-item">
-
                     <div className="ab-timeline-marker">
                       <span>{m.year}</span>
                     </div>
@@ -453,12 +393,9 @@ export default function About() {
                       <h3>{m.title}</h3>
                       <p>{m.text}</p>
                     </div>
-
                   </div>
-
                 </Reveal>
               ))}
-
             </div>
           </div>
         </section>
@@ -466,11 +403,9 @@ export default function About() {
         {/* ============================ CTA ================================ */}
 
         <section className="ab-cta">
-
           <div className="ab-cta-glow" aria-hidden="true" />
 
           <div className="container text-center">
-
             <div className="eyebrow justify-content-center">
               <span />
               YOUR NEXT STEP
@@ -488,7 +423,6 @@ export default function About() {
             </p>
 
             <div className="ab-cta-actions">
-
               <Link to="/book" className="ab-btn-primary">
                 Book discovery call · ₹199
                 <i
@@ -500,12 +434,9 @@ export default function About() {
               <Link to="/contact" className="ab-btn-secondary">
                 Or contact us
               </Link>
-
             </div>
-
           </div>
         </section>
-
       </main>
 
       <Footer />

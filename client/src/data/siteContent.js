@@ -44,7 +44,7 @@ export const images = {
  hero:     '/images/hero.jpg',
   portrait: '/images/portrait.jpg',
   bowl:     'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85',
-  method:   'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85',
+  method:   '/images/method.png',
   nature:   'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85',
 };
 

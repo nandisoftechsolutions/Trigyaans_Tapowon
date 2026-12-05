@@ -11,7 +11,7 @@ import './Contact.css';
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 /* -------------------------------------------------------------------------- */
-/* CONTACT INFO                                                                */
+/* CONTACT INFO — no address, more useful info                                */
 /* -------------------------------------------------------------------------- */
 const contactMethods = [
   {
@@ -21,13 +21,13 @@ const contactMethods = [
     href: 'mailto:mmjtarasachin@gmail.com',
   },
   {
-    icon: 'bi-geo-alt',
-    title: 'Location',
-    value: 'Tumakuru, Karnataka, India',
+    icon: 'bi-clock',
+    title: 'Working hours',
+    value: 'Mon–Sat · 10am to 6pm IST',
     href: null,
   },
   {
-    icon: 'bi-clock',
+    icon: 'bi-chat-dots',
     title: 'Response time',
     value: 'Usually within 24 hours',
     href: null,
@@ -67,7 +67,7 @@ export default function Contact() {
     e.preventDefault();
     setError('');
 
-    // Client-side validation
+    /* Client-side validation */
     if (form.name.trim().length < 2) {
       setError('Please enter your full name.');
       return;

@@ -109,4 +109,79 @@ export const publicVideos = {
   get: (id) => publicApi.get(`/videos/${id}`).then((r) => r.data),
 };
 
+/* =========================================================
+   BLOGS (admin)
+   ========================================================= */
+export const adminBlogs = {
+  list: (params = {}) =>
+    adminApi.get('/blogs', { params }).then((r) => r.data),
+  get: (id) => adminApi.get(`/blogs/${id}`).then((r) => r.data),
+  create: (data) => adminApi.post('/blogs', data).then((r) => r.data),
+  update: (id, data) =>
+    adminApi.patch(`/blogs/${id}`, data).then((r) => r.data),
+  remove: (id) => adminApi.delete(`/blogs/${id}`).then((r) => r.data),
+};
+
+/* =========================================================
+   BLOGS (public)
+   ========================================================= */
+export const publicBlogs = {
+  list: (params = {}) =>
+    publicApi.get('/blogs', { params }).then((r) => r.data),
+  get: (slug) => publicApi.get(`/blogs/${slug}`).then((r) => r.data),
+  related: (slug) =>
+    publicApi.get(`/blogs/${slug}/related`).then((r) => r.data),
+};
+
+/* =========================================================
+   ADMIN USERS (superadmin only) — manage other admins
+   ========================================================= */
+export const adminUsers = {
+  /* List all admins */
+  list: () => adminApi.get('/users').then((r) => r.data),
+
+  /* Get single admin */
+  get: (id) => adminApi.get(`/users/${id}`).then((r) => r.data),
+
+  /* Create new admin */
+  create: (data) => adminApi.post('/users', data).then((r) => r.data),
+
+  /* Update admin (name, email, role, isActive, password) */
+  update: (id, data) =>
+    adminApi.patch(`/users/${id}`, data).then((r) => r.data),
+
+  /* Delete admin */
+  remove: (id) => adminApi.delete(`/users/${id}`).then((r) => r.data),
+
+  /* Reset password (alternative to update) */
+  resetPassword: (id, newPassword) =>
+    adminApi
+      .post(`/users/${id}/reset-password`, { newPassword })
+      .then((r) => r.data),
+};
+
+/* =========================================================
+   CONVENIENCE HELPERS — parse current admin from JWT
+   ========================================================= */
+export function getCurrentAdmin() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return null;
+
+  try {
+    // JWT payload is the middle segment
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return {
+      _id: payload.sub,
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function isSuperAdmin() {
+  const current = getCurrentAdmin();
+  return current?.role === 'superadmin';
+}
+
 export default adminApi;
