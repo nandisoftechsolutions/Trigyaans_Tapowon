@@ -18,7 +18,7 @@ const CERTIFICATES = [
     image: '/images/certificates/Change%20Maker%20India%20Certificate.png',
   },
   {
-    title: 'Elegant World Record Achievement',
+    title: 'Prestigious World Record Achievement',
     image:
       '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
   },
@@ -69,7 +69,7 @@ export default function GuideSection() {
                   centered={false}
                   eyebrow="MEET YOUR GUIDE"
                   title="TharaSachin MMJ."
-                  text="Master Healer · Trigyojas Architect · 18+ years of practice (credentials and experience to be verified before publication)."
+                  text="Master Healer · Trigyojas Architect · 19+ years of practice."
                 />
               </Reveal>
 
@@ -81,9 +81,7 @@ export default function GuideSection() {
                 <p>
                   TharaSachin's stated background includes Reiki, Theta Healing,
                   Pranic Healing, Past Life Regression and Magnified Healing,
-                  alongside an MBA from Bangalore University. Please confirm
-                  qualifications and preferred professional description before
-                  launch.
+                  alongside an MBA from Bangalore University.
                 </p>
               </Reveal>
 

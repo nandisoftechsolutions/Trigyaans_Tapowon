@@ -58,7 +58,7 @@ export default function Footer() {
 
             <div className="footer-badge">
               <span className="badge-dot" />
-              Crafted with intention in Karnataka
+              Crafted with intention in Banglore
             </div>
           </div>
 
@@ -91,11 +91,11 @@ export default function Footer() {
             <h6>Get in touch</h6>
             <ul className="footer-links footer-contact">
               <li>
-                <a href="mailto:mmjtarasachin@gmail.com">
+                <a href="mailto:trigyaanstapowon@gmail.com">
                   <span className="footer-contact-icon">
                     <i className="bi bi-envelope" aria-hidden="true" />
                   </span>
-                  <span>mmjtarasachin@gmail.com</span>
+                  <span>trigyaanstapowon@gmail.com</span>
                 </a>
               </li>
 

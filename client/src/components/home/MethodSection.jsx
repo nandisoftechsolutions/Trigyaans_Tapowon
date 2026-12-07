@@ -5,9 +5,21 @@ import { images } from '../../data/siteContent.js';
 import './MethodSection.css';
 
 const PHASES = [
-  ['01', 'Dissolve', 'Explore the patterns and experiences you would like to work on, and understand the foundations of the method.'],
-  ['02', 'Awaken', 'Learn the guided practices and reflective tools that form the programme’s daily process.'],
-  ['03', 'Embody', 'Build consistency and integrate useful practices into everyday life, at a pace that is sustainable for you.'],
+  [
+    '01',
+    'Dissolve',
+    'Explore the patterns and experiences you would like to work on, and understand the foundations of the method.',
+  ],
+  [
+    '02',
+    'Awaken',
+    'Learn the guided practices and reflective tools that form the programme’s daily process.',
+  ],
+  [
+    '03',
+    'Embody',
+    'Build consistency and integrate useful practices into everyday life, at a pace that is sustainable for you.',
+  ],
 ];
 
 export default function MethodSection() {
@@ -18,9 +30,17 @@ export default function MethodSection() {
           <div className="col-lg-5">
             <Reveal>
               <div className="image-frame">
-                <img src={images.method} alt="Quiet meditation space" />
+                <img
+                  src={images.method}
+                  alt="Quiet meditation space"
+                  className="method-img"
+                />
                 <span className="image-stamp">
-                  THE<br />TRIGYOJAS<br />METHOD
+                  THE
+                  <br />
+                  TRIGYOJAS
+                  <br />
+                  METHOD
                 </span>
               </div>
             </Reveal>

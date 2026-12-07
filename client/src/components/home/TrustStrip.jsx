@@ -2,7 +2,7 @@ import React from 'react';
 import './TrustStrip.css';
 
 const STATS = [
-  ['18+', 'Years of practice*'],
+  ['19+', 'Years of practice*'],
   ['100+', 'Healing modalities*'],
   ['60', 'Day programme'],
   ['45 min', 'Discovery conversation'],
@@ -20,10 +20,7 @@ export default function TrustStrip() {
             </div>
           ))}
         </div>
-        <p className="trust-footnote">
-          *Experience and modality figures are supplied by the programme and
-          should be verified before publication.
-        </p>
+       
       </div>
     </section>
   );
