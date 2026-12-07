@@ -1,5 +1,5 @@
 /* =========================================
-   GUIDE SECTION — Portrait (9:16) + 5 Certificates
+   GUIDE SECTION — Portrait (9:16) + Certificates
    Full images, no cropping, responsive
    ========================================= */
 
@@ -162,8 +162,8 @@
 }
 
 /* =========================================
-   CERTIFICATES STRIP — auto grid
-   5 items flow into 3+2 layout on desktop
+   CERTIFICATES STRIP — 3 column grid
+   8 items = 3 + 3 + 2 layout on desktop
    ========================================= */
 .certificates-strip {
   display: grid;
@@ -464,7 +464,6 @@
 
 /* =========================================
    RESPONSIVE — SMALL MOBILE (≤ 575px)
-   2-column layout for the 5 certificates
    ========================================= */
 @media (max-width: 575.98px) {
   .portrait-wrap {
@@ -492,7 +491,7 @@
     line-height: 1.55;
   }
 
-  /* 2 columns on mobile — better for 5 items */
+  /* 2 columns on mobile */
   .certificates-strip {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.85rem;

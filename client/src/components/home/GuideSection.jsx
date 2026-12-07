@@ -6,28 +6,40 @@ import { images } from '../../data/siteContent.js';
 import './GuideSection.css';
 
 /* -------------------------------------------------------------------------- */
-/*  CERTIFICATES — 5 images (URL-encoded spaces)                              */
+/*  CERTIFICATES — all 8 images                                               */
 /* -------------------------------------------------------------------------- */
 const CERTIFICATES = [
   {
     title: 'AIWAA Certificate of Recognition',
-    image: '/images/certificates/certificate1.jpeg',
+    image: '/images/certificates/AIWAA%20Certificate%20of%20Recognition.png',
+  },
+  {
+    title: 'AIIWAA Black and Gold Award Trophy',
+    image: '/images/certificates/AIIWAA%20Black%20and%20Gold%20Award%20Trophy.png',
   },
   {
     title: 'Change Maker India',
-    image: '/images/certificates/certificate2.jpeg',
+    image: '/images/certificates/Change%20Maker%20India%20Certificate.png',
   },
   {
     title: 'Elegant World Record Achievement',
-    image: '/images/certificates/issuecertificate.jpeg',
+    image: '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
   },
   {
     title: 'She Inspire Global Women Awards',
     image: '/images/certificates/She%20Inspire%20Global%20Women%20Awards%20Plaque.png',
   },
   {
-    title: 'AIIWAA Black and Gold Award Trophy',
-    image: '/images/certificates/AIIWAA%20Black%20and%20Gold%20Award%20Trophy.png',
+    title: 'Certificate of Recognition',
+    image: '/images/certificates/certificate1.jpeg',
+  },
+  {
+    title: 'Certificate of Achievement',
+    image: '/images/certificates/certificate2.jpeg',
+  },
+  {
+    title: 'Issued Certificate',
+    image: '/images/certificates/issuecertificate.jpeg',
   },
 ];
 
