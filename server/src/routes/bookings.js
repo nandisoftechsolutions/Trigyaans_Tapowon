@@ -28,6 +28,7 @@ router.post('/', async (req, res, next) => {
       message = '',
       consent,
       callType,
+      quizAnswers = {},          // 🆕 NEW
     } = req.body || {};
 
     /* ---------- Validation ---------- */
@@ -70,7 +71,7 @@ router.post('/', async (req, res, next) => {
         .json({ message: 'Please select a valid contact-time preference.' });
     }
 
-    /* ---------- Create ---------- */
+    /* ---------- Create (with quiz answers) ---------- */
     const booking = await Booking.create({
       name: name.trim(),
       email: email.trim(),
@@ -82,6 +83,22 @@ router.post('/', async (req, res, next) => {
         typeof callType === 'string'
           ? callType
           : '45-minute discovery call',
+
+      /* 🆕 Save quiz answers */
+      quizAnswers: {
+        stuckArea:
+          typeof quizAnswers?.stuckArea === 'string'
+            ? quizAnswers.stuckArea.slice(0, 200)
+            : '',
+        patternDuration:
+          typeof quizAnswers?.patternDuration === 'string'
+            ? quizAnswers.patternDuration.slice(0, 100)
+            : '',
+        investmentRange:
+          typeof quizAnswers?.investmentRange === 'string'
+            ? quizAnswers.investmentRange.slice(0, 100)
+            : '',
+      },
     });
 
     /* ---------- Response ---------- */
@@ -98,6 +115,7 @@ router.post('/', async (req, res, next) => {
       preferredTime: booking.preferredTime,
       callType: booking.callType,
       paymentStatus: booking.paymentStatus,
+      quizAnswers: booking.quizAnswers,   // 🆕 echo back
       createdAt: booking.createdAt,
     });
   } catch (err) {

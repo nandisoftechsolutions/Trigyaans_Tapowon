@@ -11,6 +11,11 @@ import './Book.css';
 const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 /* -------------------------------------------------------------------------- */
+/*  WHATSAPP COMMUNITY LINK                                                   */
+/* -------------------------------------------------------------------------- */
+const WHATSAPP_LINK = 'https://chat.whatsapp.com/JZJS53GazQQ3x0yEo3ix2U';
+
+/* -------------------------------------------------------------------------- */
 /*  STATIC DATA                                                               */
 /* -------------------------------------------------------------------------- */
 const trustPoints = [
@@ -20,13 +25,34 @@ const trustPoints = [
   'No obligation to enrol',
 ];
 
+/* Reflection questions */
+const QUIZ_Q1_OPTIONS = [
+  'Relationships',
+  'Money & abundance',
+  'Career & purpose',
+  'Emotional wellbeing - overthinking, fear, inner heaviness, lack of clarity & peace',
+  'Self — low confidence, self-doubt, procrastination or self-sabotage',
+  'Health & vitality — recurring concerns affecting my overall wellbeing',
+  'I feel stuck across multiple areas of my life',
+];
+
+const QUIZ_Q2_OPTIONS = [
+  'Less than 6 months',
+  '1 year – 2 years',
+  '5 years',
+  'More than 5 years',
+  'It has been present for most of my life',
+];
+
+const QUIZ_Q3_OPTIONS = [
+  'Below ₹50,000',
+  '₹50,000 – ₹1,00,000',
+  '₹1,00,000 – ₹1,50,000',
+];
+
 /* -------------------------------------------------------------------------- */
 /*  VALIDATION HELPERS                                                        */
 /* -------------------------------------------------------------------------- */
-/**
- * Accepts digits, spaces, +, -, (, ) — but requires at least 8 digits total.
- * Mirrors the backend regex so client + server stay in sync.
- */
 function isValidPhone(phone) {
   if (typeof phone !== 'string') return false;
   const trimmed = phone.trim();
@@ -56,6 +82,7 @@ function loadRazorpayScript() {
 /*  COMPONENT                                                                 */
 /* -------------------------------------------------------------------------- */
 export default function Book() {
+  const [step, setStep] = useState(1); // 1 | 2 | 3
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -64,8 +91,14 @@ export default function Book() {
     message: '',
     consent: false,
   });
+  const [quiz, setQuiz] = useState({
+    q1: '',
+    q2: '',
+    q3: '',
+  });
   const [status, setStatus] = useState('idle'); // idle | loading | paying | success
   const [error, setError] = useState('');
+  const [bookingId, setBookingId] = useState('');
 
   const update = (e) => {
     const { name, type, value, checked } = e.target;
@@ -75,10 +108,84 @@ export default function Book() {
     }));
   };
 
+  const updateQuiz = (e) => {
+    const { name, value } = e.target;
+    setQuiz((prev) => ({ ...prev, [name]: value }));
+  };
+
+  /* ----------------------------------------------------------------------- */
+  /*  STEP 1 → STEP 2 VALIDATION                                            */
+  /* ----------------------------------------------------------------------- */
+  function validateStep1() {
+    setError('');
+
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      setError('Please enter your full name.');
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError('Please enter a valid email address.');
+      return false;
+    }
+    if (!isValidPhone(form.phone)) {
+      setError(
+        'Please enter a valid phone number (8–15 digits; may include +, -, (), and spaces).'
+      );
+      return false;
+    }
+    if (!form.consent) {
+      setError('Please provide consent to be contacted.');
+      return false;
+    }
+    return true;
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /*  STEP 2 → STEP 3 VALIDATION                                            */
+  /* ----------------------------------------------------------------------- */
+  function validateStep2() {
+    setError('');
+
+    if (!quiz.q1) {
+      setError('Please select the area of your life where you feel most stuck.');
+      return false;
+    }
+    if (!quiz.q2) {
+      setError('Please select how long you have been experiencing this pattern.');
+      return false;
+    }
+    if (!quiz.q3) {
+      setError('Please select your preferred investment range.');
+      return false;
+    }
+    return true;
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /*  HANDLE NEXT STEP                                                       */
+  /* ----------------------------------------------------------------------- */
+  function handleNext() {
+    if (step === 1 && validateStep1()) {
+      setStep(2);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (step === 2 && validateStep2()) {
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function handleBack() {
+    setError('');
+    if (step > 1) {
+      setStep(step - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   /* ----------------------------------------------------------------------- */
   /*  PAYMENT VERIFICATION                                                  */
   /* ----------------------------------------------------------------------- */
-  async function handlePaymentSuccess(response, bookingId) {
+  async function handlePaymentSuccess(response, bookingIdFromServer) {
     try {
       const verifyRes = await fetch(`${API}/razorpay/verify`, {
         method: 'POST',
@@ -87,7 +194,7 @@ export default function Book() {
           razorpay_order_id: response.razorpay_order_id,
           razorpay_payment_id: response.razorpay_payment_id,
           razorpay_signature: response.razorpay_signature,
-          bookingId,
+          bookingId: bookingIdFromServer,
           customer: {
             name: form.name,
             email: form.email,
@@ -125,23 +232,9 @@ export default function Book() {
     e.preventDefault();
     setError('');
 
-    // ✅ Client-side validation (replaces the broken HTML pattern)
-    if (!form.name.trim() || form.name.trim().length < 2) {
-      setError('Please enter your full name.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    if (!isValidPhone(form.phone)) {
-      setError(
-        'Please enter a valid phone number (8–15 digits; may include +, -, (), and spaces).'
-      );
-      return;
-    }
-    if (!form.consent) {
-      setError('Please provide consent to be contacted.');
+    // Ensure we're on step 3
+    if (step !== 3) {
+      handleNext();
       return;
     }
 
@@ -157,13 +250,19 @@ export default function Book() {
     setStatus('loading');
 
     try {
-      // 2. Create booking in backend
+      // 2. Create booking in backend (with reflection data)
       const booking = await createBooking({
         ...form,
         callType: '45-minute discovery call',
+        quizAnswers: {
+          stuckArea: quiz.q1,
+          patternDuration: quiz.q2,
+          investmentRange: quiz.q3,
+        },
       });
-      const bookingId =
+      const newBookingId =
         booking?._id || booking?.bookingId || booking?.id || '';
+      setBookingId(newBookingId);
 
       // 3. Create Razorpay order
       const orderRes = await fetch(`${API}/razorpay/create-order`, {
@@ -172,9 +271,9 @@ export default function Book() {
         body: JSON.stringify({
           amount: 19900,
           currency: 'INR',
-          receipt: `bk_${bookingId || Date.now()}`,
+          receipt: `bk_${newBookingId || Date.now()}`,
           notes: {
-            bookingId: String(bookingId),
+            bookingId: String(newBookingId),
             name: form.name,
             email: form.email,
             phone: form.phone,
@@ -218,10 +317,11 @@ export default function Book() {
           contact: form.phone,
         },
         notes: {
-          bookingId: String(bookingId),
+          bookingId: String(newBookingId),
         },
         theme: { color: '#d4af37' },
-        handler: (response) => handlePaymentSuccess(response, bookingId),
+        handler: (response) =>
+          handlePaymentSuccess(response, newBookingId),
         modal: {
           ondismiss: () => setStatus('idle'),
         },
@@ -257,7 +357,7 @@ export default function Book() {
             <div
               className="success-panel"
               style={{
-                maxWidth: 560,
+                maxWidth: 620,
                 margin: '4rem auto',
                 padding: '3rem 2rem',
               }}
@@ -265,12 +365,138 @@ export default function Book() {
               <div className="success-icon">
                 <i className="bi bi-check-lg" aria-hidden="true" />
               </div>
-              <h3>Payment successful</h3>
+
+              <h3>Payment successful!</h3>
+
               <p>
                 Your discovery call payment has been received. The team will
                 contact you shortly to arrange a time.
               </p>
-              <Link to="/" className="btn-panel-cta">
+
+              {/* ✅ WhatsApp step */}
+              <div
+                style={{
+                  marginTop: '2rem',
+                  padding: '1.75rem 1.5rem',
+                  borderRadius: 16,
+                  background:
+                    'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
+                  border: '1px solid #86efac',
+                  textAlign: 'left',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.75rem',
+                    marginBottom: '0.85rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 44,
+                      height: 44,
+                      borderRadius: '50%',
+                      background: '#25D366',
+                      color: '#fff',
+                      fontSize: '1.3rem',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <i className="bi bi-whatsapp" aria-hidden="true" />
+                  </div>
+                  <strong
+                    style={{
+                      fontFamily:
+                        "'Fraunces', 'Playfair Display', Georgia, serif",
+                      fontSize: '1.15rem',
+                      color: '#166534',
+                      fontWeight: 600,
+                    }}
+                  >
+                    One last step
+                  </strong>
+                </div>
+
+                <p
+                  style={{
+                    margin: '0 0 1rem',
+                    color: '#166534',
+                    fontSize: '0.92rem',
+                    lineHeight: 1.65,
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                  }}
+                >
+                  Please take a <strong>screenshot</strong> of this payment
+                  confirmation page and send it to us on WhatsApp so we can
+                  verify your booking and share the next steps.
+                </p>
+
+                <a
+                  href={WHATSAPP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    width: '100%',
+                    padding: '0.95rem 1.5rem',
+                    borderRadius: 50,
+                    background: '#25D366',
+                    color: '#fff',
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    fontSize: '0.95rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.02em',
+                    textDecoration: 'none',
+                    boxShadow: '0 6px 18px rgba(37, 211, 102, 0.35)',
+                    transition: 'all 0.3s ease',
+                  }}
+                >
+                  <i className="bi bi-whatsapp" aria-hidden="true" />
+                  Join WhatsApp Community
+                </a>
+
+                <p
+                  style={{
+                    margin: '0.85rem 0 0',
+                    fontSize: '0.78rem',
+                    color: '#15803d',
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    fontStyle: 'italic',
+                    textAlign: 'center',
+                  }}
+                >
+                  Send your payment screenshot after joining ✨
+                </p>
+              </div>
+
+              {bookingId && (
+                <p
+                  style={{
+                    marginTop: '1.25rem',
+                    fontSize: '0.78rem',
+                    color: '#8a7c6a',
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  Booking ID:{' '}
+                  <code style={{ color: '#b8941f' }}>{bookingId}</code>
+                </p>
+              )}
+
+              <Link
+                to="/"
+                className="btn-panel-cta"
+                style={{ marginTop: '1.5rem' }}
+              >
                 Return to home <i className="bi bi-arrow-up-right ms-2" />
               </Link>
             </div>
@@ -292,15 +518,61 @@ export default function Book() {
       <main className="booking-page">
         <div className="container booking-container">
           <div className="row justify-content-center">
-            <div className="col-lg-10">
+            <div className="col-lg-11">
               <Link to="/" className="booking-back">
                 <i className="bi bi-arrow-left" aria-hidden="true" /> Back to
                 home
               </Link>
 
+              {/* ============ PROGRESS STEPPER ============ */}
+              <div className="booking-stepper">
+                <div
+                  className={`booking-step ${step >= 1 ? 'active' : ''} ${
+                    step > 1 ? 'completed' : ''
+                  }`}
+                >
+                  <div className="booking-step-circle">
+                    {step > 1 ? (
+                      <i className="bi bi-check-lg" aria-hidden="true" />
+                    ) : (
+                      '1'
+                    )}
+                  </div>
+                  <span className="booking-step-label">Your Details</span>
+                </div>
+
+                <div
+                  className={`booking-step-line ${step > 1 ? 'active' : ''}`}
+                />
+
+                <div
+                  className={`booking-step ${step >= 2 ? 'active' : ''} ${
+                    step > 2 ? 'completed' : ''
+                  }`}
+                >
+                  <div className="booking-step-circle">
+                    {step > 2 ? (
+                      <i className="bi bi-check-lg" aria-hidden="true" />
+                    ) : (
+                      '2'
+                    )}
+                  </div>
+                  <span className="booking-step-label">Your Reflection</span>
+                </div>
+
+                <div
+                  className={`booking-step-line ${step > 2 ? 'active' : ''}`}
+                />
+
+                <div className={`booking-step ${step >= 3 ? 'active' : ''}`}>
+                  <div className="booking-step-circle">3</div>
+                  <span className="booking-step-label">Payment</span>
+                </div>
+              </div>
+
               <div className="row g-0 booking-panel">
                 {/* ============= LEFT SUMMARY ============= */}
-                <div className="col-lg-5 booking-summary">
+                <div className="col-lg-4 booking-summary">
                   <div className="summary-orb" aria-hidden="true" />
                   <div className="eyebrow light">
                     <span /> PERSONAL DISCOVERY
@@ -330,170 +602,398 @@ export default function Book() {
                 </div>
 
                 {/* ============= RIGHT FORM ============= */}
-                <div className="col-lg-7 booking-form-wrap">
-                  <h2>Request your discovery call</h2>
-                  <p className="booking-sub">
-                    Share your details and proceed to secure payment.
-                  </p>
+                <div className="col-lg-8 booking-form-wrap">
+                  {/* ============ STEP 1: PERSONAL INFO ============ */}
+                  {step === 1 && (
+                    <>
+                      <h2>Your details</h2>
+                      <p className="booking-sub">
+                        Share your information so we can reach you about the
+                        discovery call.
+                      </p>
 
-                  <form onSubmit={submit} className="booking-form" noValidate>
-                    {/* Full name */}
-                    <label className="field">
-                      <span className="field-label">Full name</span>
-                      <input
-                        name="name"
-                        value={form.name}
-                        onChange={update}
-                        required
-                        minLength={2}
-                        maxLength={80}
-                        placeholder="Your name"
-                        autoComplete="name"
-                        disabled={isBusy}
-                      />
-                    </label>
-
-                    {/* Email + phone */}
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="field">
-                          <span className="field-label">Email address</span>
-                          <input
-                            type="email"
-                            name="email"
-                            value={form.email}
-                            onChange={update}
-                            required
-                            maxLength={120}
-                            placeholder="you@example.com"
-                            autoComplete="email"
-                            disabled={isBusy}
-                          />
-                        </label>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="field">
-                          <span className="field-label">Phone number</span>
-                          <input
-                            type="tel"
-                            name="phone"
-                            value={form.phone}
-                            onChange={update}
-                            required
-                            placeholder="+91 98765 43210"
-                            autoComplete="tel"
-                            disabled={isBusy}
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    {/* Preferred time */}
-                    <label className="field">
-                      <span className="field-label">
-                        Preferred time to be contacted
-                      </span>
-                      <select
-                        name="preferredTime"
-                        value={form.preferredTime}
-                        onChange={update}
-                        disabled={isBusy}
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleNext();
+                        }}
+                        className="booking-form"
+                        noValidate
                       >
-                        <option value="">Select a preference</option>
-                        <option>Morning</option>
-                        <option>Afternoon</option>
-                        <option>Evening</option>
-                        <option>Flexible</option>
-                      </select>
-                    </label>
-
-                    {/* Message */}
-                    <label className="field">
-                      <span className="field-label">
-                        What would you like to discuss?{' '}
-                        <span className="optional">(optional)</span>
-                      </span>
-                      <textarea
-                        name="message"
-                        value={form.message}
-                        onChange={update}
-                        rows={3}
-                        maxLength={1000}
-                        placeholder="Share only what you feel comfortable sharing."
-                        disabled={isBusy}
-                      />
-                    </label>
-
-                    {/* Consent */}
-                    <label className="consent">
-                      <input
-                        type="checkbox"
-                        name="consent"
-                        checked={form.consent}
-                        onChange={update}
-                        required
-                        disabled={isBusy}
-                      />
-                      <span>
-                        I agree to be contacted about this discovery-call
-                        enquiry and have read the privacy notice.
-                      </span>
-                    </label>
-
-                    {/* Error */}
-                    {error && (
-                      <div className="form-error" role="alert">
-                        <i
-                          className="bi bi-exclamation-circle"
-                          aria-hidden="true"
-                        />
-                        {error}
-                      </div>
-                    )}
-
-                    {/* Submit */}
-                    <button
-                      className="btn-submit"
-                      disabled={isBusy}
-                      type="submit"
-                    >
-                      {status === 'loading' && (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
+                        <label className="field">
+                          <span className="field-label">Full name *</span>
+                          <input
+                            name="name"
+                            value={form.name}
+                            onChange={update}
+                            required
+                            minLength={2}
+                            maxLength={80}
+                            placeholder="Your name"
+                            autoComplete="name"
                           />
-                          Preparing payment…
-                        </>
-                      )}
-                      {status === 'paying' && (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
+                        </label>
+
+                        <div className="row g-3">
+                          <div className="col-md-6">
+                            <label className="field">
+                              <span className="field-label">
+                                Email address *
+                              </span>
+                              <input
+                                type="email"
+                                name="email"
+                                value={form.email}
+                                onChange={update}
+                                required
+                                maxLength={120}
+                                placeholder="you@example.com"
+                                autoComplete="email"
+                              />
+                            </label>
+                          </div>
+                          <div className="col-md-6">
+                            <label className="field">
+                              <span className="field-label">
+                                Phone number *
+                              </span>
+                              <input
+                                type="tel"
+                                name="phone"
+                                value={form.phone}
+                                onChange={update}
+                                required
+                                placeholder="+91 98765 43210"
+                                autoComplete="tel"
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <label className="field">
+                          <span className="field-label">
+                            Preferred time to be contacted
+                          </span>
+                          <select
+                            name="preferredTime"
+                            value={form.preferredTime}
+                            onChange={update}
+                          >
+                            <option value="">Select a preference</option>
+                            <option>Morning</option>
+                            <option>Afternoon</option>
+                            <option>Evening</option>
+                            <option>Flexible</option>
+                          </select>
+                        </label>
+
+                        <label className="consent">
+                          <input
+                            type="checkbox"
+                            name="consent"
+                            checked={form.consent}
+                            onChange={update}
+                            required
                           />
-                          Waiting for payment…
-                        </>
-                      )}
-                      {status === 'idle' && (
-                        <>
-                          Pay ₹199 &amp; book call
+                          <span>
+                            I agree to be contacted about this discovery-call
+                            enquiry and have read the privacy notice.
+                          </span>
+                        </label>
+
+                        {error && (
+                          <div className="form-error" role="alert">
+                            <i
+                              className="bi bi-exclamation-circle"
+                              aria-hidden="true"
+                            />
+                            {error}
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="btn-submit"
+                          disabled={isBusy}
+                        >
+                          Continue to Your Reflection
                           <i
                             className="bi bi-arrow-right ms-2"
                             aria-hidden="true"
                           />
-                        </>
-                      )}
-                    </button>
+                        </button>
+                      </form>
+                    </>
+                  )}
 
-                    <p className="form-note">
-                      <i className="bi bi-lock" aria-hidden="true" />
-                      Payment is securely processed by Razorpay. Your card
-                      details are never stored on our servers.
-                    </p>
-                  </form>
+                  {/* ============ STEP 2: YOUR REFLECTION ============ */}
+                  {step === 2 && (
+                    <>
+                      <h2>A moment to reflect.</h2>
+                      <p className="booking-sub">
+                        Before we meet, share a little about what's brought you
+                        here. These answers help us prepare for our conversation
+                        — there are no right or wrong answers.
+                      </p>
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleNext();
+                        }}
+                        className="booking-form"
+                        noValidate
+                      >
+                        {/* Q1 */}
+                        <div className="quiz-question">
+                          <div className="quiz-question-label">
+                            1. What is the ONE area of your life where you feel
+                            most stuck and want to transform right now?{' '}
+                            <span className="quiz-required">*</span>
+                          </div>
+                          <div className="quiz-options">
+                            {QUIZ_Q1_OPTIONS.map((option) => (
+                              <label
+                                key={option}
+                                className={`quiz-option ${
+                                  quiz.q1 === option ? 'selected' : ''
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name="q1"
+                                  value={option}
+                                  checked={quiz.q1 === option}
+                                  onChange={updateQuiz}
+                                />
+                                <span className="quiz-option-text">
+                                  {option}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Q2 */}
+                        <div className="quiz-question">
+                          <div className="quiz-question-label">
+                            2. How long have you been experiencing this
+                            pattern? <span className="quiz-required">*</span>
+                          </div>
+                          <div className="quiz-options">
+                            {QUIZ_Q2_OPTIONS.map((option) => (
+                              <label
+                                key={option}
+                                className={`quiz-option ${
+                                  quiz.q2 === option ? 'selected' : ''
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name="q2"
+                                  value={option}
+                                  checked={quiz.q2 === option}
+                                  onChange={updateQuiz}
+                                />
+                                <span className="quiz-option-text">
+                                  {option}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Q3 */}
+                        <div className="quiz-question">
+                          <div className="quiz-question-label">
+                            3. What level of investment are you prepared to
+                            make for your 60-day transformation to live the
+                            life you have always desired?{' '}
+                            <span className="quiz-required">*</span>
+                          </div>
+                          <div className="quiz-options">
+                            {QUIZ_Q3_OPTIONS.map((option) => (
+                              <label
+                                key={option}
+                                className={`quiz-option ${
+                                  quiz.q3 === option ? 'selected' : ''
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name="q3"
+                                  value={option}
+                                  checked={quiz.q3 === option}
+                                  onChange={updateQuiz}
+                                />
+                                <span className="quiz-option-text">
+                                  {option}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+
+                        {error && (
+                          <div className="form-error" role="alert">
+                            <i
+                              className="bi bi-exclamation-circle"
+                              aria-hidden="true"
+                            />
+                            {error}
+                          </div>
+                        )}
+
+                        <div className="booking-step-actions">
+                          <button
+                            type="button"
+                            className="btn-back"
+                            onClick={handleBack}
+                          >
+                            <i
+                              className="bi bi-arrow-left me-2"
+                              aria-hidden="true"
+                            />
+                            Back
+                          </button>
+                          <button
+                            type="submit"
+                            className="btn-submit"
+                          >
+                            Continue to Payment
+                            <i
+                              className="bi bi-arrow-right ms-2"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                      </form>
+                    </>
+                  )}
+
+                  {/* ============ STEP 3: PAYMENT ============ */}
+                  {step === 3 && (
+                    <>
+                      <h2>Complete your payment</h2>
+                      <p className="booking-sub">
+                        Review your details and proceed to secure payment.
+                      </p>
+
+                      {/* Summary of details */}
+                      <div className="booking-review">
+                        <div className="review-block">
+                          <div className="review-label">Your details</div>
+                          <div className="review-content">
+                            <strong>{form.name}</strong>
+                            <br />
+                            {form.email} · {form.phone}
+                            {form.preferredTime && (
+                              <>
+                                <br />
+                                Preferred time: {form.preferredTime}
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="review-block">
+                          <div className="review-label">
+                            Your reflection
+                          </div>
+                          <div className="review-content">
+                            <div className="review-answer">
+                              <span className="review-q">Area of focus:</span>
+                              <span>{quiz.q1}</span>
+                            </div>
+                            <div className="review-answer">
+                              <span className="review-q">
+                                Duration of pattern:
+                              </span>
+                              <span>{quiz.q2}</span>
+                            </div>
+                            <div className="review-answer">
+                              <span className="review-q">
+                                Investment range:
+                              </span>
+                              <span>{quiz.q3}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <form
+                        onSubmit={submit}
+                        className="booking-form"
+                        noValidate
+                      >
+                        {error && (
+                          <div className="form-error" role="alert">
+                            <i
+                              className="bi bi-exclamation-circle"
+                              aria-hidden="true"
+                            />
+                            {error}
+                          </div>
+                        )}
+
+                        <div className="booking-step-actions">
+                          <button
+                            type="button"
+                            className="btn-back"
+                            onClick={handleBack}
+                            disabled={isBusy}
+                          >
+                            <i
+                              className="bi bi-arrow-left me-2"
+                              aria-hidden="true"
+                            />
+                            Back
+                          </button>
+                          <button
+                            type="submit"
+                            className="btn-submit"
+                            disabled={isBusy}
+                          >
+                            {status === 'loading' && (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                />
+                                Preparing payment…
+                              </>
+                            )}
+                            {status === 'paying' && (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                />
+                                Waiting for payment…
+                              </>
+                            )}
+                            {status === 'idle' && (
+                              <>
+                                Pay ₹199 &amp; book call
+                                <i
+                                  className="bi bi-arrow-right ms-2"
+                                  aria-hidden="true"
+                                />
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        <p className="form-note">
+                          <i className="bi bi-lock" aria-hidden="true" />
+                          Payment is securely processed by Razorpay. Your card
+                          details are never stored on our servers.
+                        </p>
+                      </form>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

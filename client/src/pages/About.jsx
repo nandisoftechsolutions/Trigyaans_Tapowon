@@ -7,9 +7,27 @@ import { images } from '../data/siteContent.js';
 import './About.css';
 
 /* -------------------------------------------------------------------------- */
+/* CERTIFICATES — 3 images (URL-encoded spaces)                                */
+/* -------------------------------------------------------------------------- */
+const CERTIFICATES = [
+  {
+    title: 'AIWAA Certificate of Recognition',
+    image: '/images/certificates/AIWAA%20Certificate%20of%20Recognition.png',
+  },
+  {
+    title: 'Change Maker India',
+    image: '/images/certificates/Change%20Maker%20India%20Certificate.png',
+  },
+  {
+    title: 'Elegant World Record Achievement',
+    image:
+      '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
+  },
+];
+
+/* -------------------------------------------------------------------------- */
 /* SCROLL REVEAL                                                              */
 /* -------------------------------------------------------------------------- */
-
 function useReveal() {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -53,7 +71,6 @@ function Reveal({ children, delay = 0 }) {
 /* -------------------------------------------------------------------------- */
 /* STATIC DATA                                                                */
 /* -------------------------------------------------------------------------- */
-
 const values = [
   {
     icon: 'bi-heart',
@@ -103,15 +120,33 @@ const milestones = [
 /* -------------------------------------------------------------------------- */
 /* PAGE                                                                       */
 /* -------------------------------------------------------------------------- */
-
 export default function About() {
+  const [activeCert, setActiveCert] = useState(null);
+
+  /* Lock body scroll when modal is open */
+  useEffect(() => {
+    document.body.style.overflow = activeCert ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [activeCert]);
+
+  /* Close modal with Escape */
+  useEffect(() => {
+    if (!activeCert) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActiveCert(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeCert]);
+
   return (
     <>
       <Navbar />
 
       <main className="about-page">
         {/* ============================== HERO ============================== */}
-
         <section className="ab-hero">
           <div className="ab-hero-glow" aria-hidden="true" />
           <div className="ab-hero-grid" aria-hidden="true" />
@@ -119,7 +154,6 @@ export default function About() {
           <div className="container ab-hero-container">
             <div className="row align-items-center gy-5">
               {/* HERO CONTENT */}
-
               <div className="col-lg-6 ab-hero-copy">
                 <div className="eyebrow">
                   <span />
@@ -155,18 +189,16 @@ export default function About() {
               </div>
 
               {/* FOUNDER PORTRAIT + FLOATING BRAND LOGO */}
-
               <div className="col-lg-6">
                 <div className="ab-hero-visual-wrap">
                   <div className="ab-hero-visual">
                     <img
                       src={images.portrait}
                       alt="TharaSachin MMJ, founder of Trigyaans Tapowon"
+                      className="ab-hero-portrait-img"
                     />
 
                     <div className="ab-hero-overlay" aria-hidden="true" />
-
-                    {/* FOUNDER CAPTION */}
 
                     <div className="ab-hero-caption">
                       <span className="ab-caption-mark" aria-hidden="true">
@@ -180,8 +212,7 @@ export default function About() {
                     </div>
                   </div>
 
-                  {/* PREMIUM FLOATING LOGO BADGE */}
-
+                  {/* FLOATING BRAND BADGE */}
                   <div
                     className="ab-floating-brand"
                     aria-label="Trigyaans Tapowon brand logo"
@@ -208,8 +239,6 @@ export default function About() {
                     </div>
                   </div>
 
-                  {/* DECORATIVE GOLD ORBIT */}
-
                   <div className="ab-brand-orbit" aria-hidden="true" />
                 </div>
               </div>
@@ -218,7 +247,6 @@ export default function About() {
         </section>
 
         {/* ============================ MISSION ============================ */}
-
         <section className="ab-mission section-pad">
           <div className="container">
             <Reveal>
@@ -273,7 +301,6 @@ export default function About() {
         </section>
 
         {/* ============================ VALUES ============================= */}
-
         <section className="ab-values section-pad">
           <div className="container">
             <Reveal>
@@ -304,14 +331,17 @@ export default function About() {
         </section>
 
         {/* ============================ GUIDE ============================== */}
-
         <section className="ab-guide section-pad">
           <div className="container">
             <div className="row align-items-center gy-5">
               <div className="col-lg-5">
                 <Reveal>
                   <div className="ab-guide-portrait">
-                    <img src={images.portrait} alt="TharaSachin MMJ" />
+                    <img
+                      src={images.portrait}
+                      alt="TharaSachin MMJ"
+                      className="ab-guide-portrait-img"
+                    />
 
                     <div className="ab-guide-tag">YOUR GUIDE</div>
                   </div>
@@ -350,6 +380,50 @@ export default function About() {
                   </p>
                 </Reveal>
 
+                {/* ============ CERTIFICATES ============ */}
+                <Reveal delay={180}>
+                  <div className="ab-certificates-block">
+                    <div className="ab-certificates-heading">
+                      <span className="ab-certificates-eyebrow">
+                        <i className="bi bi-award" aria-hidden="true" />
+                        RECOGNITION & CERTIFICATIONS
+                      </span>
+                      <span className="ab-certificates-hint">
+                        Click any to view full size
+                      </span>
+                    </div>
+
+                    <div className="ab-certificates-strip">
+                      {CERTIFICATES.map((cert) => (
+                        <button
+                          key={cert.title}
+                          type="button"
+                          className="ab-certificate-badge"
+                          onClick={() => setActiveCert(cert)}
+                          title={cert.title}
+                        >
+                          <div className="ab-certificate-img-wrap">
+                            <img
+                              src={cert.image}
+                              alt={cert.title}
+                              loading="lazy"
+                            />
+                            <div className="ab-certificate-overlay">
+                              <i
+                                className="bi bi-arrows-fullscreen"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          </div>
+                          <span className="ab-certificate-label">
+                            {cert.title}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+
                 <Reveal delay={200}>
                   <blockquote className="ab-quote">
                     "The first step is to understand where you are, what you
@@ -370,7 +444,6 @@ export default function About() {
         </section>
 
         {/* ============================ JOURNEY ============================ */}
-
         <section className="ab-journey section-pad">
           <div className="container">
             <Reveal>
@@ -401,7 +474,6 @@ export default function About() {
         </section>
 
         {/* ============================ CTA ================================ */}
-
         <section className="ab-cta">
           <div className="ab-cta-glow" aria-hidden="true" />
 
@@ -438,6 +510,44 @@ export default function About() {
           </div>
         </section>
       </main>
+
+      {/* ==================== CERTIFICATE LIGHTBOX ==================== */}
+      {activeCert && (
+        <div
+          className="ab-certificate-modal"
+          onClick={() => setActiveCert(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Certificate: ${activeCert.title}`}
+        >
+          <button
+            className="ab-certificate-modal-close"
+            onClick={() => setActiveCert(null)}
+            aria-label="Close certificate"
+          >
+            <i className="bi bi-x-lg" aria-hidden="true" />
+          </button>
+
+          <div
+            className="ab-certificate-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={activeCert.image}
+              alt={activeCert.title}
+              className="ab-certificate-modal-img"
+            />
+            <div className="ab-certificate-modal-footer">
+              <span className="ab-certificate-modal-title">
+                {activeCert.title}
+              </span>
+              <span className="ab-certificate-modal-sub">
+                TharaSachin MMJ · Trigyaans Tapowon
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </>

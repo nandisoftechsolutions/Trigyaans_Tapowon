@@ -1,5 +1,5 @@
 /* =========================================
-   GUIDE SECTION — Image Fit + Responsive
+   GUIDE SECTION — Portrait (9:16) + 3 Certificates
    ========================================= */
 
 .guide-section {
@@ -8,31 +8,31 @@
 }
 
 /* =========================================
-   PORTRAIT WRAPPER
+   PORTRAIT WRAPPER — 9:16, full image
    ========================================= */
 .portrait-wrap {
   position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: 340px;
   margin: 0 auto;
   border-radius: 24px;
   overflow: hidden;
   box-shadow: 0 40px 90px rgba(26, 18, 11, 0.22);
-  aspect-ratio: 4 / 5;
-  background: linear-gradient(135deg, #1a120b 0%, #120c07 100%);
+  aspect-ratio: 9 / 16;
+  background: #1a120b;
 }
 
-.portrait-wrap img {
+.portrait-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain;
+  object-position: center;
   display: block;
   transition: transform 1s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.portrait-wrap:hover img {
-  transform: scale(1.04);
+.portrait-wrap:hover .portrait-img {
+  transform: scale(1.03);
 }
 
 /* =========================================
@@ -114,17 +114,255 @@
 }
 
 /* =========================================
+   CERTIFICATES BLOCK
+   ========================================= */
+.certificates-block {
+  margin: 2rem 0;
+  padding: 1.5rem 1.35rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 16px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.certificates-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.certificates-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--hm-font-sans, 'Manrope', system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #b8941f;
+  text-transform: uppercase;
+}
+
+.certificates-eyebrow i {
+  font-size: 1rem;
+}
+
+.certificates-hint {
+  font-family: var(--hm-font-sans, 'Manrope', system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: italic;
+  color: #8a7c6a;
+  letter-spacing: 0.01em;
+}
+
+/* 3-column grid */
+.certificates-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.certificate-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.certificate-badge:hover {
+  transform: translateY(-4px);
+}
+
+/* Image wrapper — 4:3 landscape */
+.certificate-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fdfaf5;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 2px 10px rgba(26, 18, 11, 0.06);
+  transition: all 0.3s ease;
+}
+
+.certificate-badge:hover .certificate-img-wrap {
+  border-color: #d4af37;
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.3);
+}
+
+/* ⭐ object-fit: contain → shows FULL certificate, no cropping */
+.certificate-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 0.4rem;
+  background: #fdfaf5;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.certificate-badge:hover .certificate-img-wrap img {
+  transform: scale(1.03);
+}
+
+/* Hover overlay with expand icon */
+.certificate-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 18, 11, 0.6);
+  color: #e6c87a;
+  font-size: 1.5rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.certificate-badge:hover .certificate-overlay {
+  opacity: 1;
+}
+
+/* Label under each certificate */
+.certificate-label {
+  font-family: var(--hm-font-sans, 'Manrope', system-ui, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #3d2f22;
+  line-height: 1.35;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* =========================================
+   CERTIFICATE LIGHTBOX MODAL
+   ========================================= */
+.certificate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(10, 7, 4, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: certFadeIn 0.3s ease;
+}
+
+@keyframes certFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.certificate-modal-content {
+  position: relative;
+  max-width: 960px;
+  max-height: 90vh;
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  animation: certSlideUp 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes certSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.certificate-modal-img {
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+  display: block;
+  background: #fdfaf5;
+}
+
+.certificate-modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(26, 18, 11, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #fdfaf5;
+}
+
+.certificate-modal-title {
+  font-family: var(--hm-font-serif, 'Fraunces', Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1a120b;
+  letter-spacing: -0.005em;
+}
+
+.certificate-modal-sub {
+  font-family: var(--hm-font-sans, 'Manrope', system-ui, sans-serif);
+  font-size: 0.8rem;
+  color: #8a7c6a;
+  font-style: italic;
+}
+
+.certificate-modal-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(245, 239, 227, 0.15);
+  border: 1.5px solid rgba(245, 239, 227, 0.4);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.certificate-modal-close:hover {
+  background: rgba(245, 239, 227, 0.25);
+  border-color: rgba(245, 239, 227, 0.8);
+  transform: rotate(90deg);
+}
+
+/* =========================================
    RESPONSIVE — TABLET (≤ 991px)
    ========================================= */
 @media (max-width: 991.98px) {
   .portrait-wrap {
-    max-width: 100%;
-    aspect-ratio: 4 / 5;
+    max-width: 300px;
     margin: 0 auto 2rem;
-  }
-
-  .portrait-wrap img {
-    object-position: center 20%;
   }
 
   .body-large {
@@ -135,6 +373,18 @@
     font-size: 1.25rem;
     padding: 1.25rem 1.5rem;
   }
+
+  .certificates-block {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .certificates-strip {
+    gap: 0.85rem;
+  }
+
+  .certificate-label {
+    font-size: 0.7rem;
+  }
 }
 
 /* =========================================
@@ -142,12 +392,8 @@
    ========================================= */
 @media (max-width: 767.98px) {
   .portrait-wrap {
-    aspect-ratio: 3 / 4;
+    max-width: 280px;
     border-radius: 20px;
-  }
-
-  .portrait-wrap img {
-    object-position: center 15%;
   }
 
   .portrait-tag {
@@ -170,6 +416,40 @@
   .text-link {
     font-size: 0.9rem;
   }
+
+  .certificates-strip {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7rem;
+  }
+
+  .certificate-label {
+    font-size: 0.66rem;
+  }
+
+  .certificates-block {
+    padding: 1.25rem 1rem;
+  }
+
+  .certificates-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .certificates-hint {
+    font-size: 0.68rem;
+  }
+
+  .certificate-modal {
+    padding: 1rem;
+  }
+
+  .certificate-modal-close {
+    top: 1rem;
+    right: 1rem;
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* =========================================
@@ -177,8 +457,8 @@
    ========================================= */
 @media (max-width: 575.98px) {
   .portrait-wrap {
-    aspect-ratio: 3 / 4;
-    border-radius: 16px;
+    max-width: 240px;
+    border-radius: 18px;
     margin-bottom: 1.5rem;
   }
 
@@ -200,6 +480,25 @@
     padding: 1rem 1.15rem;
     line-height: 1.55;
   }
+
+  /* Certificates — stack to 1 column for readability */
+  .certificates-strip {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .certificate-img-wrap {
+    aspect-ratio: 4 / 3;
+  }
+
+  .certificate-label {
+    font-size: 0.75rem;
+    -webkit-line-clamp: 3;
+  }
+
+  .certificate-modal-content {
+    border-radius: 12px;
+  }
 }
 
 /* =========================================
@@ -207,8 +506,8 @@
    ========================================= */
 @media (max-width: 375px) {
   .portrait-wrap {
-    aspect-ratio: 4 / 5;
-    border-radius: 14px;
+    max-width: 220px;
+    border-radius: 16px;
   }
 
   .portrait-tag {
@@ -229,24 +528,35 @@
   .text-link {
     font-size: 0.85rem;
   }
+
+  .certificates-block {
+    padding: 1rem 0.85rem;
+  }
+
+  .certificate-label {
+    font-size: 0.7rem;
+  }
 }
 
 /* =========================================
    REDUCED MOTION
    ========================================= */
 @media (prefers-reduced-motion: reduce) {
-  .portrait-wrap img {
-    transition: none;
-  }
-
-  .portrait-wrap:hover img {
-    transform: none;
-  }
-
+  .portrait-img,
+  .certificate-badge,
+  .certificate-img-wrap,
+  .certificate-img-wrap img,
+  .certificate-overlay,
+  .certificate-modal,
+  .certificate-modal-content,
   .text-link i {
-    transition: none;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 
+  .portrait-wrap:hover .portrait-img,
+  .certificate-badge:hover,
+  .certificate-badge:hover .certificate-img-wrap img,
   .text-link:hover i {
     transform: none;
   }

@@ -17,8 +17,8 @@ const contactMethods = [
   {
     icon: 'bi-envelope',
     title: 'Email',
-    value: 'mmjtarasachin@gmail.com',
-    href: 'mailto:mmjtarasachin@gmail.com',
+    value: 'trigyaanstapowon@gmail.com',
+    href: 'mailto:trigyaanstapowon@gmail.com',
   },
   {
     icon: 'bi-clock',

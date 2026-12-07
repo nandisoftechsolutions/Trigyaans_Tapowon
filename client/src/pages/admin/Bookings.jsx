@@ -42,6 +42,7 @@ export default function Bookings() {
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
   const [exporting, setExporting] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -59,14 +60,13 @@ export default function Bookings() {
   }, [page, status, search]);
 
   /* ----------------------------------------------------------------------- */
-  /*  EXPORT TO EXCEL                                                        */
+  /*  EXPORT TO EXCEL — now includes quiz answers                            */
   /* ----------------------------------------------------------------------- */
   async function exportToExcel() {
     try {
       setExporting(true);
       setError('');
 
-      // Fetch ALL bookings matching current filter (no pagination)
       const allData = await adminBookings.list({
         page: 1,
         limit: 10000,
@@ -82,6 +82,9 @@ export default function Bookings() {
         'Preferred Time': b.preferredTime || '',
         'Call Type': b.callType || '',
         Message: b.message || '',
+        'Q1 · Area of Focus': b.quizAnswers?.stuckArea || '',
+        'Q2 · Pattern Duration': b.quizAnswers?.patternDuration || '',
+        'Q3 · Investment Range': b.quizAnswers?.investmentRange || '',
         'Payment Status': b.paymentStatus || '',
         'Amount Paid (₹)': b.amountPaid ? b.amountPaid / 100 : 0,
         'Razorpay Order ID': b.razorpayOrderId || '',
@@ -96,10 +99,8 @@ export default function Bookings() {
         return;
       }
 
-      // Build worksheet
       const worksheet = XLSX.utils.json_to_sheet(rows);
 
-      // Auto-size columns based on content
       const columnWidths = Object.keys(rows[0]).map((key) => {
         const maxLen = Math.max(
           key.length,
@@ -109,15 +110,20 @@ export default function Bookings() {
       });
       worksheet['!cols'] = columnWidths;
 
-      // Build workbook
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Bookings');
 
-      // Add a summary sheet
       const paidCount = rows.filter((r) => r['Payment Status'] === 'paid').length;
       const totalRevenue = rows
         .filter((r) => r['Payment Status'] === 'paid')
         .reduce((sum, r) => sum + (r['Amount Paid (₹)'] || 0), 0);
+
+      // Count quiz response distribution
+      const areaCounts = {};
+      rows.forEach((r) => {
+        const area = r['Q1 · Area of Focus'];
+        if (area) areaCounts[area] = (areaCounts[area] || 0) + 1;
+      });
 
       const summaryData = [
         ['Trigyaans Tapowon — Bookings Export'],
@@ -131,20 +137,21 @@ export default function Bookings() {
         ['Failed', rows.filter((r) => r['Payment Status'] === 'failed').length],
         ['Refunded', rows.filter((r) => r['Payment Status'] === 'refunded').length],
         ['Total Revenue (₹)', totalRevenue],
+        [],
+        ['Quiz — Area of Focus Distribution'],
+        ...Object.entries(areaCounts).map(([area, count]) => [area, count]),
       ];
 
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
-      summarySheet['!cols'] = [{ wch: 28 }, { wch: 30 }];
+      summarySheet['!cols'] = [{ wch: 40 }, { wch: 30 }];
       XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
 
-      // Filename
       const stamp = new Date()
         .toISOString()
         .slice(0, 19)
         .replace(/[:T]/g, '-');
       const filename = `bookings-${status}-${stamp}.xlsx`;
 
-      // Download
       XLSX.writeFile(workbook, filename);
     } catch (err) {
       console.error('Export error:', err);
@@ -155,12 +162,15 @@ export default function Bookings() {
   }
 
   /* ----------------------------------------------------------------------- */
-  /*  CURRENT PAGE TOTALS (for summary bar)                                  */
+  /*  CURRENT PAGE TOTALS                                                    */
   /* ----------------------------------------------------------------------- */
   const pagePaid = items.filter((b) => b.paymentStatus === 'paid').length;
   const pageRevenue = items
     .filter((b) => b.paymentStatus === 'paid')
     .reduce((sum, b) => sum + (b.amountPaid || 0), 0);
+  const pageQuizCount = items.filter(
+    (b) => b.quizAnswers && b.quizAnswers.stuckArea
+  ).length;
 
   return (
     <div className="admin-bookings">
@@ -200,7 +210,11 @@ export default function Bookings() {
           >
             {exporting ? (
               <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+                <span
+                  className="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"
+                />
                 Exporting…
               </>
             ) : (
@@ -229,9 +243,11 @@ export default function Bookings() {
                   <th>Name</th>
                   <th>Email</th>
                   <th>Phone</th>
+                  <th>Area of Focus</th>
                   <th>Status</th>
                   <th>Amount</th>
                   <th>Created</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -241,12 +257,32 @@ export default function Bookings() {
                     <td>{b.email}</td>
                     <td>{b.phone}</td>
                     <td>
+                      {b.quizAnswers?.stuckArea ? (
+                        <span className="admin-quiz-badge">
+                          {b.quizAnswers.stuckArea.length > 30
+                            ? `${b.quizAnswers.stuckArea.slice(0, 30)}…`
+                            : b.quizAnswers.stuckArea}
+                        </span>
+                      ) : (
+                        <span className="admin-quiz-empty">—</span>
+                      )}
+                    </td>
+                    <td>
                       <span className={`admin-badge badge-${b.paymentStatus}`}>
                         {b.paymentStatus}
                       </span>
                     </td>
                     <td>{b.amountPaid ? formatINR(b.amountPaid) : '—'}</td>
                     <td>{formatDate(b.createdAt)}</td>
+                    <td>
+                      <button
+                        className="admin-view-btn"
+                        onClick={() => setSelectedBooking(b)}
+                        title="View full details"
+                      >
+                        <i className="bi bi-eye" aria-hidden="true" />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -265,9 +301,17 @@ export default function Bookings() {
               <span className="admin-summary-label">Paid (page)</span>
               <span className="admin-summary-value">{pagePaid}</span>
             </div>
+            <div className="admin-summary-item">
+              <span className="admin-summary-label">Quiz completed (page)</span>
+              <span className="admin-summary-value">
+                {pageQuizCount} / {items.length}
+              </span>
+            </div>
             <div className="admin-summary-item admin-summary-revenue">
               <span className="admin-summary-label">Revenue (page)</span>
-              <span className="admin-summary-value">{formatINR(pageRevenue)}</span>
+              <span className="admin-summary-value">
+                {formatINR(pageRevenue)}
+              </span>
             </div>
           </div>
 
@@ -289,6 +333,170 @@ export default function Bookings() {
             </button>
           </div>
         </>
+      )}
+
+      {/* ============================================================ */}
+      {/* BOOKING DETAIL MODAL                                          */}
+      {/* ============================================================ */}
+      {selectedBooking && (
+        <div
+          className="admin-booking-modal-backdrop"
+          onClick={() => setSelectedBooking(null)}
+        >
+          <div
+            className="admin-booking-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-booking-modal-head">
+              <div>
+                <h3>Booking details</h3>
+                <p className="admin-booking-modal-sub">
+                  {selectedBooking.name} · {formatDateTime(selectedBooking.createdAt)}
+                </p>
+              </div>
+              <button
+                className="admin-booking-modal-close"
+                onClick={() => setSelectedBooking(null)}
+                aria-label="Close"
+              >
+                <i className="bi bi-x-lg" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="admin-booking-modal-body">
+              {/* Status badge */}
+              <div className="admin-booking-modal-row">
+                <span className="admin-booking-modal-label">Payment status</span>
+                <span
+                  className={`admin-badge badge-${selectedBooking.paymentStatus}`}
+                >
+                  {selectedBooking.paymentStatus}
+                </span>
+              </div>
+
+              {/* Personal info */}
+              <div className="admin-booking-modal-section">
+                <h4>
+                  <i className="bi bi-person" aria-hidden="true" /> Personal info
+                </h4>
+                <div className="admin-booking-detail-grid">
+                  <div>
+                    <span className="detail-label">Name</span>
+                    <span className="detail-value">{selectedBooking.name || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Email</span>
+                    <span className="detail-value">{selectedBooking.email || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Phone</span>
+                    <span className="detail-value">{selectedBooking.phone || '—'}</span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Preferred time</span>
+                    <span className="detail-value">
+                      {selectedBooking.preferredTime || '—'}
+                    </span>
+                  </div>
+                </div>
+                {selectedBooking.message && (
+                  <div style={{ marginTop: '0.75rem' }}>
+                    <span className="detail-label">Message</span>
+                    <p className="detail-message">{selectedBooking.message}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Quiz answers */}
+              <div className="admin-booking-modal-section admin-booking-quiz">
+                <h4>
+                  <i className="bi bi-question-circle" aria-hidden="true" />{' '}
+                  Clarity Quiz
+                </h4>
+                {selectedBooking.quizAnswers?.stuckArea ||
+                selectedBooking.quizAnswers?.patternDuration ||
+                selectedBooking.quizAnswers?.investmentRange ? (
+                  <div className="admin-quiz-answers">
+                    <div className="admin-quiz-answer">
+                      <span className="admin-quiz-q">
+                        1. Area of focus
+                      </span>
+                      <span className="admin-quiz-a">
+                        {selectedBooking.quizAnswers?.stuckArea || '—'}
+                      </span>
+                    </div>
+                    <div className="admin-quiz-answer">
+                      <span className="admin-quiz-q">
+                        2. Pattern duration
+                      </span>
+                      <span className="admin-quiz-a">
+                        {selectedBooking.quizAnswers?.patternDuration || '—'}
+                      </span>
+                    </div>
+                    <div className="admin-quiz-answer">
+                      <span className="admin-quiz-q">
+                        3. Investment range
+                      </span>
+                      <span className="admin-quiz-a">
+                        {selectedBooking.quizAnswers?.investmentRange || '—'}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="admin-quiz-empty-text">
+                    No quiz answers recorded for this booking.
+                  </p>
+                )}
+              </div>
+
+              {/* Payment info */}
+              <div className="admin-booking-modal-section">
+                <h4>
+                  <i className="bi bi-credit-card" aria-hidden="true" /> Payment
+                </h4>
+                <div className="admin-booking-detail-grid">
+                  <div>
+                    <span className="detail-label">Amount paid</span>
+                    <span className="detail-value">
+                      {selectedBooking.amountPaid
+                        ? formatINR(selectedBooking.amountPaid)
+                        : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Paid at</span>
+                    <span className="detail-value">
+                      {selectedBooking.paidAt
+                        ? formatDateTime(selectedBooking.paidAt)
+                        : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Razorpay Order ID</span>
+                    <span className="detail-value detail-mono">
+                      {selectedBooking.razorpayOrderId || '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="detail-label">Razorpay Payment ID</span>
+                    <span className="detail-value detail-mono">
+                      {selectedBooking.razorpayPaymentId || '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-booking-modal-foot">
+              <button
+                className="admin-secondary-btn"
+                onClick={() => setSelectedBooking(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

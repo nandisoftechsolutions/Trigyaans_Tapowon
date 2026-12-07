@@ -16,6 +16,26 @@ const bookingSchema = new mongoose.Schema(
     callType: { type: String, default: '45-minute discovery call' },
     consent: { type: Boolean, default: false },
 
+    /* 🆕 Clarity Quiz — 3 questions from the booking flow */
+    quizAnswers: {
+      stuckArea: {
+        type: String,
+        default: '',
+        maxlength: 200,
+      },
+      patternDuration: {
+        type: String,
+        default: '',
+        maxlength: 100,
+      },
+      investmentRange: {
+        type: String,
+        default: '',
+        maxlength: 100,
+      },
+    },
+
+    /* Payment fields */
     paymentStatus: {
       type: String,
       enum: ['pending', 'paid', 'failed', 'refunded'],
