@@ -11,7 +11,7 @@ import './Legal.css';
 const copy = {
   privacy: {
     title: 'Privacy Policy',
-    updated: 'Last updated: [insert date]',
+    updated: 'Last updated: 08/12/2026',
     intro:
       'This page is a draft placeholder. Before launch, publish a complete privacy policy identifying the legal entity, data collected, purposes, processors, retention periods, user rights, contact details and applicable grievance process.',
     sections: [
@@ -50,7 +50,7 @@ const copy = {
 
   terms: {
     title: 'Terms of Service',
-    updated: 'Last updated: [insert date]',
+    updated: 'Last updated: 08/12/2026',
     intro:
       'This page is a draft placeholder. Before launch, confirm programme scope, eligibility, fees, scheduling, cancellations, user responsibilities, limitations, dispute process and governing law with a qualified professional.',
     sections: [
@@ -89,7 +89,7 @@ const copy = {
 
   refund: {
     title: 'Refund Policy',
-    updated: 'Last updated: [insert date]',
+    updated: 'Last updated: 08/12/2026',
     intro:
       'This page is a draft placeholder. Before launch, state the exact refund, cancellation, rescheduling and no-show terms for the discovery call and any programme enrolment. Ensure the policy matches the payment provider configuration and applicable law.',
     sections: [
@@ -121,7 +121,7 @@ const copy = {
       {
         heading: 'Contact',
         body:
-          'Provide a refund-specific contact — e.g. mmjtarasachin@gmail.com — and expected response time.',
+          'Provide a refund-specific contact — e.g. trigyaanstapowon@gmail.com — and expected response time.',
       },
     ],
   },
@@ -182,7 +182,7 @@ export default function Legal({ type = 'privacy' }) {
           <div className="legal-footnote">
             <p>
               For questions about this policy, contact{' '}
-              <a href="mailto:mmjtarasachin@gmail.com">mmjtarasachin@gmail.com</a>.
+              <a href="mailto:trigyaanstapowon@gmail.com">trigyaanstapowon@gmail.com</a>.
             </p>
           </div>
         </div>
