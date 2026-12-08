@@ -14,30 +14,58 @@ const razorpay = new Razorpay({
 });
 
 /* =========================================================
+   HELPER — safe receipt (max 40 chars, alphanumeric only)
+   ========================================================= */
+function buildReceipt(bookingId) {
+  const cleanId = String(bookingId || '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(0, 30);
+  const stamp = Date.now().toString().slice(-8);
+  const receipt = `bk_${cleanId || stamp}`;
+  return receipt.slice(0, 40);
+}
+
+/* =========================================================
    CREATE ORDER
    POST /api/razorpay/create-order
    ========================================================= */
 router.post('/create-order', async (req, res, next) => {
   try {
-    const { amount, currency = 'INR', receipt, notes = {} } = req.body;
+    const { amount, currency = 'INR', receipt, notes = {} } = req.body || {};
 
-    if (!amount || !Number.isInteger(amount) || amount < 100) {
+    /* ---- Validate amount ---- */
+    const amountNum = Number(amount);
+    if (!Number.isInteger(amountNum) || amountNum < 100) {
       return res.status(400).json({
         message: 'Invalid amount. Must be an integer >= 100 paise.',
       });
     }
 
     const ALLOWED_AMOUNTS = [19900]; // ₹199
-    if (!ALLOWED_AMOUNTS.includes(amount)) {
+    if (!ALLOWED_AMOUNTS.includes(amountNum)) {
       return res.status(400).json({
         message: 'Amount not permitted for this service.',
       });
     }
 
+    /* ---- Validate currency ---- */
+    if (currency !== 'INR') {
+      return res.status(400).json({
+        message: 'Only INR is supported.',
+      });
+    }
+
+    /* ---- Safe receipt (Razorpay requires <= 40 chars) ---- */
+    const safeReceipt =
+      typeof receipt === 'string' && receipt.trim().length > 0
+        ? receipt.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)
+        : `rcpt_${Date.now()}`;
+
+    /* ---- Create order ---- */
     const order = await razorpay.orders.create({
-      amount,
+      amount: amountNum,
       currency,
-      receipt: receipt || `receipt_${Date.now()}`,
+      receipt: safeReceipt,
       notes: {
         ...notes,
         source: 'trigyaans-tapowon-web',
@@ -51,8 +79,17 @@ router.post('/create-order', async (req, res, next) => {
       key_id: process.env.RAZORPAY_KEY_ID,
     });
   } catch (err) {
-    console.error('[Razorpay create-order]', err);
-    next(err);
+    console.error('[Razorpay create-order] error:', err);
+
+    // Extract the exact Razorpay error message
+    const rzpMessage =
+      err?.error?.description ||
+      err?.message ||
+      'Unable to create payment order.';
+
+    return res.status(400).json({
+      message: rzpMessage,
+    });
   }
 });
 
@@ -68,7 +105,7 @@ router.post('/verify', async (req, res, next) => {
       razorpay_signature,
       customer = {},
       bookingId,
-    } = req.body;
+    } = req.body || {};
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return res.status(400).json({
@@ -77,15 +114,21 @@ router.post('/verify', async (req, res, next) => {
       });
     }
 
+    /* ---- HMAC signature check ---- */
     const expectedSignature = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    const isValid = crypto.timingSafeEqual(
-      Buffer.from(expectedSignature, 'hex'),
-      Buffer.from(razorpay_signature, 'hex')
-    );
+    let isValid = false;
+    try {
+      isValid = crypto.timingSafeEqual(
+        Buffer.from(expectedSignature, 'hex'),
+        Buffer.from(razorpay_signature, 'hex')
+      );
+    } catch {
+      isValid = false;
+    }
 
     if (!isValid) {
       console.warn('[Razorpay verify] Invalid signature', {
@@ -98,6 +141,7 @@ router.post('/verify', async (req, res, next) => {
       });
     }
 
+    /* ---- Fetch payment details ---- */
     let paymentDetails = null;
     try {
       paymentDetails = await razorpay.payments.fetch(razorpay_payment_id);
@@ -108,12 +152,15 @@ router.post('/verify', async (req, res, next) => {
       );
     }
 
+    /* ---- Confirm order match ---- */
     if (paymentDetails) {
       if (paymentDetails.order_id !== razorpay_order_id) {
-        return res
-          .status(400)
-          .json({ success: false, message: 'Order ID mismatch.' });
+        return res.status(400).json({
+          success: false,
+          message: 'Order ID mismatch.',
+        });
       }
+
       if (
         paymentDetails.status !== 'captured' &&
         paymentDetails.status !== 'authorized'
@@ -125,6 +172,7 @@ router.post('/verify', async (req, res, next) => {
       }
     }
 
+    /* ---- Update booking ---- */
     if (bookingId) {
       try {
         await Booking.findByIdAndUpdate(bookingId, {
@@ -148,13 +196,17 @@ router.post('/verify', async (req, res, next) => {
       orderId: razorpay_order_id,
     });
   } catch (err) {
-    console.error('[Razorpay verify]', err);
-    next(err);
+    console.error('[Razorpay verify] error:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Payment verification failed. Please contact support.',
+    });
   }
 });
 
 /* =========================================================
-   WEBHOOK (optional but recommended for production)
+   WEBHOOK
+   POST /api/razorpay/webhook
    ========================================================= */
 router.post('/webhook', async (req, res) => {
   try {
@@ -208,7 +260,7 @@ router.post('/webhook', async (req, res) => {
 
     res.json({ status: 'ok' });
   } catch (err) {
-    console.error('[Razorpay webhook]', err);
+    console.error('[Razorpay webhook] error:', err);
     res.status(500).json({ message: 'Webhook processing failed' });
   }
 });

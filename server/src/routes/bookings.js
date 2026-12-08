@@ -9,7 +9,6 @@ const router = Router();
 function isValidPhone(phone) {
   if (typeof phone !== 'string') return false;
   const trimmed = phone.trim();
-  // Same character set as the frontend — digits, +, -, (, ), whitespace
   if (!/^[0-9+()\-\s]{8,20}$/.test(trimmed)) return false;
   const digits = trimmed.replace(/\D/g, '');
   return digits.length >= 8 && digits.length <= 15;
@@ -28,7 +27,7 @@ router.post('/', async (req, res, next) => {
       message = '',
       consent,
       callType,
-      quizAnswers = {},          // 🆕 NEW
+      quizAnswers = {},
     } = req.body || {};
 
     /* ---------- Validation ---------- */
@@ -37,9 +36,7 @@ router.post('/', async (req, res, next) => {
       name.trim().length < 2 ||
       name.trim().length > 80
     ) {
-      return res
-        .status(400)
-        .json({ message: 'Please enter a valid name.' });
+      return res.status(400).json({ message: 'Please enter a valid name.' });
     }
 
     const emailOk =
@@ -71,7 +68,7 @@ router.post('/', async (req, res, next) => {
         .json({ message: 'Please select a valid contact-time preference.' });
     }
 
-    /* ---------- Create (with quiz answers) ---------- */
+    /* ---------- Create booking ---------- */
     const booking = await Booking.create({
       name: name.trim(),
       email: email.trim(),
@@ -84,7 +81,6 @@ router.post('/', async (req, res, next) => {
           ? callType
           : '45-minute discovery call',
 
-      /* 🆕 Save quiz answers */
       quizAnswers: {
         stuckArea:
           typeof quizAnswers?.stuckArea === 'string'
@@ -101,21 +97,20 @@ router.post('/', async (req, res, next) => {
       },
     });
 
-    /* ---------- Response ---------- */
-    // Return the FULL booking so the frontend can read _id
+    /* ---------- Response with all ID aliases ---------- */
     res.status(201).json({
       message:
         'Enquiry received. This is not a paid or confirmed booking yet.',
       _id: booking._id,
-      id: booking._id,          // alias for safety
-      bookingId: booking._id,   // alias for backwards compatibility
+      id: booking._id,
+      bookingId: booking._id,
       name: booking.name,
       email: booking.email,
       phone: booking.phone,
       preferredTime: booking.preferredTime,
       callType: booking.callType,
       paymentStatus: booking.paymentStatus,
-      quizAnswers: booking.quizAnswers,   // 🆕 echo back
+      quizAnswers: booking.quizAnswers,
       createdAt: booking.createdAt,
     });
   } catch (err) {
@@ -124,7 +119,7 @@ router.post('/', async (req, res, next) => {
 });
 
 /* -------------------------------------------------------------------------- */
-/*  GET /api/bookings/:id  (optional — handy for debugging)                   */
+/*  GET /api/bookings/:id                                                     */
 /* -------------------------------------------------------------------------- */
 router.get('/:id', async (req, res, next) => {
   try {

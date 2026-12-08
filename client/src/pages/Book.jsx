@@ -25,7 +25,6 @@ const trustPoints = [
   'No obligation to enrol',
 ];
 
-/* Reflection questions */
 const QUIZ_Q1_OPTIONS = [
   'Relationships',
   'Money & abundance',
@@ -82,7 +81,7 @@ function loadRazorpayScript() {
 /*  COMPONENT                                                                 */
 /* -------------------------------------------------------------------------- */
 export default function Book() {
-  const [step, setStep] = useState(1); // 1 | 2 | 3
+  const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -91,12 +90,8 @@ export default function Book() {
     message: '',
     consent: false,
   });
-  const [quiz, setQuiz] = useState({
-    q1: '',
-    q2: '',
-    q3: '',
-  });
-  const [status, setStatus] = useState('idle'); // idle | loading | paying | success
+  const [quiz, setQuiz] = useState({ q1: '', q2: '', q3: '' });
+  const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [bookingId, setBookingId] = useState('');
 
@@ -114,7 +109,7 @@ export default function Book() {
   };
 
   /* ----------------------------------------------------------------------- */
-  /*  STEP 1 → STEP 2 VALIDATION                                            */
+  /*  VALIDATION                                                            */
   /* ----------------------------------------------------------------------- */
   function validateStep1() {
     setError('');
@@ -140,9 +135,6 @@ export default function Book() {
     return true;
   }
 
-  /* ----------------------------------------------------------------------- */
-  /*  STEP 2 → STEP 3 VALIDATION                                            */
-  /* ----------------------------------------------------------------------- */
   function validateStep2() {
     setError('');
 
@@ -161,9 +153,6 @@ export default function Book() {
     return true;
   }
 
-  /* ----------------------------------------------------------------------- */
-  /*  HANDLE NEXT STEP                                                       */
-  /* ----------------------------------------------------------------------- */
   function handleNext() {
     if (step === 1 && validateStep1()) {
       setStep(2);
@@ -226,19 +215,17 @@ export default function Book() {
   }
 
   /* ----------------------------------------------------------------------- */
-  /*  FORM SUBMIT — booking + payment                                        */
+  /*  SUBMIT — booking + payment                                            */
   /* ----------------------------------------------------------------------- */
   async function submit(e) {
     e.preventDefault();
     setError('');
 
-    // Ensure we're on step 3
     if (step !== 3) {
       handleNext();
       return;
     }
 
-    // 1. Load Razorpay script
     const loaded = await loadRazorpayScript();
     if (!loaded) {
       setError(
@@ -250,7 +237,7 @@ export default function Book() {
     setStatus('loading');
 
     try {
-      // 2. Create booking in backend (with reflection data)
+      /* ---- 1. Create booking ---- */
       const booking = await createBooking({
         ...form,
         callType: '45-minute discovery call',
@@ -260,11 +247,12 @@ export default function Book() {
           investmentRange: quiz.q3,
         },
       });
+
       const newBookingId =
         booking?._id || booking?.bookingId || booking?.id || '';
       setBookingId(newBookingId);
 
-      // 3. Create Razorpay order
+      /* ---- 2. Create Razorpay order ---- */
       const orderRes = await fetch(`${API}/razorpay/create-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -298,10 +286,12 @@ export default function Book() {
       const orderData = await orderRes.json();
 
       if (!orderRes.ok || !orderData.order_id) {
-        throw new Error(orderData.message || 'Unable to create payment order');
+        throw new Error(
+          orderData.message || 'Unable to create payment order'
+        );
       }
 
-      // 4. Open Razorpay Checkout
+      /* ---- 3. Open Razorpay Checkout ---- */
       setStatus('paying');
 
       const options = {
@@ -340,7 +330,12 @@ export default function Book() {
       rzp.open();
     } catch (err) {
       console.error('Submit error:', err);
-      setError(err.message || 'Something went wrong. Please try again.');
+      /* ---- Surface real error to user ---- */
+      setError(
+        err.message ||
+          err.response?.data?.message ||
+          'Something went wrong. Please try again.'
+      );
       setStatus('idle');
     }
   }
@@ -373,7 +368,6 @@ export default function Book() {
                 contact you shortly to arrange a time.
               </p>
 
-              {/* ✅ WhatsApp step */}
               <div
                 style={{
                   marginTop: '2rem',
@@ -456,7 +450,6 @@ export default function Book() {
                     letterSpacing: '0.02em',
                     textDecoration: 'none',
                     boxShadow: '0 6px 18px rgba(37, 211, 102, 0.35)',
-                    transition: 'all 0.3s ease',
                   }}
                 >
                   <i className="bi bi-whatsapp" aria-hidden="true" />
@@ -524,7 +517,7 @@ export default function Book() {
                 home
               </Link>
 
-              {/* ============ PROGRESS STEPPER ============ */}
+              {/* ============ STEPPER ============ */}
               <div className="booking-stepper">
                 <div
                   className={`booking-step ${step >= 1 ? 'active' : ''} ${
@@ -603,7 +596,7 @@ export default function Book() {
 
                 {/* ============= RIGHT FORM ============= */}
                 <div className="col-lg-8 booking-form-wrap">
-                  {/* ============ STEP 1: PERSONAL INFO ============ */}
+                  {/* STEP 1 */}
                   {step === 1 && (
                     <>
                       <h2>Your details</h2>
@@ -726,7 +719,7 @@ export default function Book() {
                     </>
                   )}
 
-                  {/* ============ STEP 2: YOUR REFLECTION ============ */}
+                  {/* STEP 2 */}
                   {step === 2 && (
                     <>
                       <h2>A moment to reflect.</h2>
@@ -744,7 +737,6 @@ export default function Book() {
                         className="booking-form"
                         noValidate
                       >
-                        {/* Q1 */}
                         <div className="quiz-question">
                           <div className="quiz-question-label">
                             1. What is the ONE area of your life where you feel
@@ -774,7 +766,6 @@ export default function Book() {
                           </div>
                         </div>
 
-                        {/* Q2 */}
                         <div className="quiz-question">
                           <div className="quiz-question-label">
                             2. How long have you been experiencing this
@@ -803,7 +794,6 @@ export default function Book() {
                           </div>
                         </div>
 
-                        {/* Q3 */}
                         <div className="quiz-question">
                           <div className="quiz-question-label">
                             3. What level of investment are you prepared to
@@ -856,10 +846,7 @@ export default function Book() {
                             />
                             Back
                           </button>
-                          <button
-                            type="submit"
-                            className="btn-submit"
-                          >
+                          <button type="submit" className="btn-submit">
                             Continue to Payment
                             <i
                               className="bi bi-arrow-right ms-2"
@@ -871,7 +858,7 @@ export default function Book() {
                     </>
                   )}
 
-                  {/* ============ STEP 3: PAYMENT ============ */}
+                  {/* STEP 3 */}
                   {step === 3 && (
                     <>
                       <h2>Complete your payment</h2>
@@ -879,7 +866,6 @@ export default function Book() {
                         Review your details and proceed to secure payment.
                       </p>
 
-                      {/* Summary of details */}
                       <div className="booking-review">
                         <div className="review-block">
                           <div className="review-label">Your details</div>
