@@ -141,24 +141,18 @@ export default function Footer() {
           <div className="footer-bottom-left">
             <span>© {year} Trigyaans Tapowon.</span>
             <span className="footer-bottom-divider" />
-            <span>All rights reserved.</span>
+            <a
+              href="https://nandisoftechsolutions.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-rights-link"
+              title="Nandi Softech Solutions"
+            >
+              All rights reserved.
+            </a>
           </div>
 
           <div className="footer-bottom-right">
-            <span className="developed-by">
-              Developed by{' '}
-              <a
-                href="https://nandisoftechsolutions.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="nandi-link"
-              >
-                Nandi Softech Solutions
-              </a>
-            </span>
-
-            <span className="footer-bottom-divider" />
-
             <Link
               to="/admin/login"
               className="footer-admin-link"

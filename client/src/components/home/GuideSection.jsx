@@ -6,7 +6,7 @@ import { images } from '../../data/siteContent.js';
 import './GuideSection.css';
 
 /* -------------------------------------------------------------------------- */
-/*  CERTIFICATES — all 8 images                                               */
+/*  CERTIFICATES — all 9 images                                               */
 /* -------------------------------------------------------------------------- */
 const CERTIFICATES = [
   {
@@ -41,6 +41,32 @@ const CERTIFICATES = [
     title: 'Issued Certificate',
     image: '/images/certificates/issuecertificate.jpeg',
   },
+  {
+    title: 'NRN0707 Resized Certificate',
+    image: '/images/certificates/_NRN0707_resized.jpg.jpeg',
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  CREDENTIALS — certifications list                                         */
+/* -------------------------------------------------------------------------- */
+const CREDENTIALS = [
+  { icon: 'bi-patch-check-fill', text: 'Certified Reiki Grand Master' },
+  { icon: 'bi-patch-check-fill', text: 'Certified Pranic Healer' },
+  { icon: 'bi-patch-check-fill', text: 'Certified Magnified Healer' },
+  { icon: 'bi-patch-check-fill', text: 'Internationally Certified Advanced Theta Healer' },
+  { icon: 'bi-trophy-fill', text: 'All India Women Achiever Award Winner' },
+  { icon: 'bi-globe2', text: 'World Record Achiever in Spiritual Transformations' },
+  { icon: 'bi-star-fill', text: 'Change Maker India Award Winner' },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  STATS — highlight numbers                                                 */
+/* -------------------------------------------------------------------------- */
+const STATS = [
+  { value: '19+', label: 'Years of Expertise' },
+  { value: '11,000+', label: 'Lives Transformed' },
+  { value: '100+', label: 'Lineages Mastered' },
 ];
 
 export default function GuideSection() {
@@ -69,6 +95,7 @@ export default function GuideSection() {
       <section className="guide-section section-pad" id="guide">
         <div className="container">
           <div className="row align-items-center gy-5">
+            {/* ==================== PORTRAIT ==================== */}
             <div className="col-lg-5">
               <Reveal>
                 <div className="portrait-wrap">
@@ -78,10 +105,24 @@ export default function GuideSection() {
                     className="portrait-img"
                   />
                   <div className="portrait-tag">YOUR GUIDE</div>
+                  <div className="portrait-glow" aria-hidden="true" />
+                </div>
+              </Reveal>
+
+              {/* Stats under portrait */}
+              <Reveal delay={120}>
+                <div className="guide-stats">
+                  {STATS.map((stat) => (
+                    <div className="guide-stat" key={stat.label}>
+                      <span className="guide-stat-value">{stat.value}</span>
+                      <span className="guide-stat-label">{stat.label}</span>
+                    </div>
+                  ))}
                 </div>
               </Reveal>
             </div>
 
+            {/* ==================== CONTENT ==================== */}
             <div className="col-lg-7 ps-lg-5">
               <Reveal delay={100}>
                 <SectionHeading
@@ -94,14 +135,39 @@ export default function GuideSection() {
 
               <Reveal delay={150}>
                 <p className="body-large">
-                  The discovery call is a space to share your context, understand
-                  the method and ask direct questions before making a decision.
+                  Thara Sachin has 19 years of solid expertise in holistic healing
+                  and spiritual teachings. She has transformed{' '}
+                  <strong>11,000+ lives</strong> through Trigyaans Tapowon's various
+                  healing programs.
                 </p>
                 <p>
-                  TharaSachin's stated background includes Reiki, Theta Healing,
-                  Pranic Healing, Past Life Regression and Magnified Healing,
-                  alongside an MBA from Bangalore University.
+                  Chronic illness, broken relationships, financial stagnation,
+                  overcoming depression and anxiety — she didn't find answers in any
+                  single modality. She found them by going deeper than all of them.
                 </p>
+                <p>
+                  After mastering <strong>100+ lineages</strong>, she has built the{' '}
+                  <strong>Trigyojas system</strong> — the one and only sequenced
+                  Root-cause Shift Consciousness method.
+                </p>
+              </Reveal>
+
+              {/* ==================== CREDENTIALS ==================== */}
+              <Reveal delay={170}>
+                <div className="credentials-block">
+                  <span className="credentials-heading">
+                    <i className="bi bi-award-fill" aria-hidden="true" />
+                    CERTIFICATIONS & RECOGNITION
+                  </span>
+                  <ul className="credentials-list">
+                    {CREDENTIALS.map((item) => (
+                      <li key={item.text} className="credential-item">
+                        <i className={`bi ${item.icon}`} aria-hidden="true" />
+                        <span>{item.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </Reveal>
 
               {/* ==================== CERTIFICATES ==================== */}

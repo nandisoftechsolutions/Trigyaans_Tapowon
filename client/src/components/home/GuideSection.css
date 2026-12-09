@@ -578,3 +578,215 @@
     transform: none;
   }
 }
+
+/* ============================================================
+   STATS UNDER PORTRAIT
+   ============================================================ */
+.guide-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.guide-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.85rem 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(201, 162, 39, 0.18);
+  border-radius: 12px;
+  transition: transform 0.35s ease, border-color 0.35s ease,
+    background 0.35s ease;
+}
+
+.guide-stat:hover {
+  transform: translateY(-4px);
+  border-color: rgba(201, 162, 39, 0.45);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.guide-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #c9a227;
+  line-height: 1.1;
+}
+
+.guide-stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-top: 0.25rem;
+}
+
+/* ============================================================
+   PORTRAIT GLOW (subtle animated aura)
+   ============================================================ */
+.portrait-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 30% 20%,
+    rgba(201, 162, 39, 0.35),
+    transparent 65%
+  );
+  filter: blur(28px);
+  z-index: -1;
+  animation: portraitGlowPulse 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes portraitGlowPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+/* ============================================================
+   CREDENTIALS LIST
+   ============================================================ */
+.credentials-block {
+  margin: 1.75rem 0 1.5rem;
+  padding: 1.25rem 1.35rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.credentials-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(180deg, #c9a227, transparent);
+}
+
+.credentials-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #c9a227;
+  margin-bottom: 0.9rem;
+}
+
+.credentials-heading i {
+  font-size: 0.95rem;
+}
+
+.credentials-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+@media (min-width: 576px) {
+  .credentials-list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+  }
+}
+
+.credential-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateX(-8px);
+  animation: credentialFadeIn 0.45s ease forwards;
+}
+
+.credential-item:nth-child(1) { animation-delay: 0.05s; }
+.credential-item:nth-child(2) { animation-delay: 0.1s; }
+.credential-item:nth-child(3) { animation-delay: 0.15s; }
+.credential-item:nth-child(4) { animation-delay: 0.2s; }
+.credential-item:nth-child(5) { animation-delay: 0.25s; }
+.credential-item:nth-child(6) { animation-delay: 0.3s; }
+.credential-item:nth-child(7) { animation-delay: 0.35s; }
+
+.credential-item i {
+  color: #c9a227;
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+@keyframes credentialFadeIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ============================================================
+   CERTIFICATE BADGE — enhanced hover
+   ============================================================ */
+.certificate-badge {
+  transition: transform 0.35s ease;
+}
+
+.certificate-badge:hover {
+  transform: translateY(-5px);
+}
+
+.certificate-img-wrap {
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.certificate-badge:hover .certificate-img-wrap {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3),
+    0 0 0 2px rgba(201, 162, 39, 0.35);
+}
+
+.certificate-img-wrap img {
+  transition: transform 0.5s ease;
+}
+
+.certificate-badge:hover .certificate-img-wrap img {
+  transform: scale(1.06);
+}
+
+.certificate-overlay {
+  transition: opacity 0.3s ease;
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .portrait-glow,
+  .credential-item,
+  .guide-stat,
+  .certificate-badge,
+  .certificate-img-wrap img {
+    animation: none !important;
+    transition: none !important;
+  }
+  .credential-item {
+    opacity: 1;
+    transform: none;
+  }
+}

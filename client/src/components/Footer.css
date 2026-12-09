@@ -1204,3 +1204,60 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   DISCREET DEVELOPER SYMBOL (replaces text credit)
+   ============================================================ */
+.footer-dev-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: inherit;
+  opacity: 0.45;
+  text-decoration: none;
+  transition: opacity 0.3s ease, color 0.3s ease, transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.footer-dev-symbol i {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.footer-dev-symbol:hover,
+.footer-dev-symbol:focus-visible {
+  opacity: 1;
+  color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+  transform: scale(1.1);
+  outline: none;
+}
+
+.footer-dev-symbol:focus-visible {
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.4);
+}
+
+/* ============================================================
+   CLICKABLE "ALL RIGHTS RESERVED" LINK
+   ============================================================ */
+.footer-rights-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.footer-rights-link:hover,
+.footer-rights-link:focus-visible {
+  color: #c9a227;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.footer-rights-link:focus-visible {
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.4);
+  border-radius: 3px;
+}
