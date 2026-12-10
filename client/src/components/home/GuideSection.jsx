@@ -10,39 +10,39 @@ import './GuideSection.css';
 /* -------------------------------------------------------------------------- */
 const CERTIFICATES = [
   {
-    title: 'AIWAA Certificate of Recognition',
+    title: 'All India Women Achievers recognition - 2026',
     image: '/images/certificates/AIWAA%20Certificate%20of%20Recognition.png',
   },
   {
-    title: 'AIIWAA Black and Gold Award Trophy',
+    title: '"AIWAA" - The dream trophy of pride',
     image: '/images/certificates/AIIWAA%20Black%20and%20Gold%20Award%20Trophy.png',
   },
   {
-    title: 'Change Maker India',
+    title: '"Thara Sachin" - proudly recognised as "Changemaker of India"',
     image: '/images/certificates/Change%20Maker%20India%20Certificate.png',
   },
   {
-    title: 'Elegant World Record Achievement',
+    title: '"Thara Sachin" - "Prestigious World Record Achiever',
     image: '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
   },
   {
-    title: 'She Inspire Global Women Awards',
+    title: '"Thara Sachin" - She Inspires Global Achievement Award winner',
     image: '/images/certificates/She%20Inspire%20Global%20Women%20Awards%20Plaque.png',
   },
   {
-    title: 'Certificate of Recognition',
+    title: '"Bharat Glory Awards" recognises "Thara Sachin" as the "Outstanding Internationally certified Spiritual Master of the year"',
     image: '/images/certificates/certificate1.jpeg',
   },
   {
-    title: 'Certificate of Achievement',
+    title: '"Bharat Glory Awards" has certified "Thara Sachin"\'s Visionary skills and exemplary guidance',
     image: '/images/certificates/certificate2.jpeg',
   },
   {
-    title: 'Issued Certificate',
+    title: '"Thara Sachin" - Felicitated by Iconic TV show ("Kyunki saas bhi kabhi bahu thi") Bollywood actress Apara Mehta ji at SheInspire Awards',
     image: '/images/certificates/issuecertificate.jpeg',
   },
   {
-    title: 'NRN0707 Resized Certificate',
+    title: '"Thara Sachin" - Moment of Pride captured on Indias Prestigious only merit-based award platform by Twell media',
     image: '/images/certificates/_NRN0707_resized.jpg.jpeg',
   },
 ];
@@ -155,13 +155,15 @@ export default function GuideSection() {
               {/* ==================== CREDENTIALS ==================== */}
               <Reveal delay={170}>
                 <div className="credentials-block">
-                  <span className="credentials-heading credentials-heading-bold">
+                  <div className="credentials-heading-wrap">
                     <i className="bi bi-award-fill" aria-hidden="true" />
-                    CERTIFICATIONS & RECOGNITION
-                  </span>
+                    <h3 className="credentials-heading-title">
+                      CERTIFICATIONS & RECOGNITION
+                    </h3>
+                  </div>
                   <ul className="credentials-list">
                     {CREDENTIALS.map((item) => (
-                      <li key={item.text} className="credential-item credential-item-bold">
+                      <li key={item.text} className="credential-item">
                         <i className={`bi ${item.icon}`} aria-hidden="true" />
                         <span>{item.text}</span>
                       </li>
@@ -176,7 +178,7 @@ export default function GuideSection() {
                   <div className="certificates-heading">
                     <span className="certificates-eyebrow">
                       <i className="bi bi-award" aria-hidden="true" />
-                      RECOGNITION & CERTIFICATIONS
+                      AWARD GALLERY
                     </span>
                     <span className="certificates-hint">
                       Click any to view full size
