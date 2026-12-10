@@ -5,18 +5,48 @@ import Footer from '../components/Footer.jsx';
 import { publicVideos } from '../lib/adminApi';
 import './Stories.css';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/api$/, '');
+const STORY_FALLBACK_IMAGES = [
+  '/images/nature.jpg',
+  '/images/bowl.jpg',
+  '/images/method.jpg',
+  '/images/hero.jpg',
+];
+
+// Resolve any media URL (absolute, protocol-relative, or relative-to-API)
+function resolveMedia(url) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url;
+  }
+  if (url.startsWith('//')) return `https:${url}`;
+  if (url.startsWith('/')) return `${API_BASE}${url}`;
+  return `${API_BASE}/${url}`;
+}
+
 export default function Stories() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeVideo, setActiveVideo] = useState(null);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     publicVideos
       .list()
-      .then((data) => setVideos(data.items || []))
-      .catch(() => setError('Unable to load stories right now.'))
-      .finally(() => setLoading(false));
+      .then((data) => {
+        if (!cancelled) setVideos(data.items || []);
+      })
+      .catch(() => {
+        if (!cancelled) setError('Unable to load stories right now.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Close modal on Escape
@@ -33,6 +63,28 @@ export default function Stories() {
       document.body.style.overflow = '';
     };
   }, [activeVideo]);
+
+  // Reset video error state whenever a new video is opened
+  useEffect(() => {
+    setVideoError(false);
+  }, [activeVideo]);
+
+  const getThumb = (v, i) => {
+    const raw = v.embed?.thumbnail || v.thumbnailUrl;
+    if (raw) return resolveMedia(raw);
+    return STORY_FALLBACK_IMAGES[i % STORY_FALLBACK_IMAGES.length];
+  };
+
+  const getVideoUrl = (v) => {
+    if (!v?.embed) return '';
+    if (v.embed.provider === 'file') {
+      return resolveMedia(v.embed.embedUrl || v.embed.watchUrl);
+    }
+    // External providers (YouTube/Vimeo) → return embed URL as-is
+    return v.embed.embedUrl || v.embed.watchUrl || '';
+  };
+
+  const isFileVideo = (v) => v?.embed?.provider === 'file';
 
   return (
     <>
@@ -69,7 +121,7 @@ export default function Stories() {
 
             {!loading && !error && videos.length > 0 && (
               <div className="stories-grid">
-                {videos.map((v) => (
+                {videos.map((v, i) => (
                   <button
                     key={v._id}
                     className="story-card"
@@ -79,9 +131,7 @@ export default function Stories() {
                     <div
                       className="story-thumb"
                       style={{
-                        backgroundImage: v.embed?.thumbnail
-                          ? `linear-gradient(180deg, transparent 30%, rgba(26,18,11,.85) 100%), url(${v.embed.thumbnail})`
-                          : `linear-gradient(135deg, #1a120b 0%, #120c07 100%)`,
+                        backgroundImage: `linear-gradient(180deg, transparent 30%, rgba(26,18,11,.85) 100%), url(${getThumb(v, i)})`,
                       }}
                     >
                       <span className="story-play">
@@ -141,16 +191,38 @@ export default function Stories() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="story-modal-video">
-                {activeVideo.embed?.provider === 'file' ? (
-                  <video
-                    src={activeVideo.embed.embedUrl}
-                    controls
-                    autoPlay
-                    style={{ width: '100%', height: '100%' }}
-                  />
+                {isFileVideo(activeVideo) ? (
+                  videoError ? (
+                    <div className="story-modal-video-error">
+                      <i className="bi bi-exclamation-triangle" aria-hidden="true" />
+                      <p>This video could not be loaded.</p>
+                      <a
+                        href={getVideoUrl(activeVideo)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open video in new tab
+                      </a>
+                    </div>
+                  ) : (
+                    <video
+                      key={getVideoUrl(activeVideo)}
+                      src={getVideoUrl(activeVideo)}
+                      controls
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      crossOrigin="anonymous"
+                      onError={() => setVideoError(true)}
+                      style={{ width: '100%', height: '100%', background: '#000' }}
+                    >
+                      <source src={getVideoUrl(activeVideo)} type="video/mp4" />
+                      Your browser does not support the video tag.
+                    </video>
+                  )
                 ) : (
                   <iframe
-                    src={activeVideo.embed?.embedUrl}
+                    src={getVideoUrl(activeVideo)}
                     title={activeVideo.title}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

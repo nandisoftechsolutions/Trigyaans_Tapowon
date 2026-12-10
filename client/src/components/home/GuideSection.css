@@ -67,6 +67,28 @@
   margin-bottom: 1rem;
 }
 
+/* New intro paragraph style */
+.guide-intro {
+  font-family: var(--hm-font-serif, 'Fraunces', Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.75;
+  color: #3d2f22;
+  margin-bottom: 1.25rem;
+}
+
+/* Highlight for "19 years of solid expertise" */
+.guide-highlight {
+  background: linear-gradient(135deg, #f5e6b8, #e6c87a);
+  color: #1a120b;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+}
+
 .guide-quote {
   font-family: var(--hm-font-serif, 'Fraunces', Georgia, serif);
   font-style: italic;
@@ -374,7 +396,8 @@
     margin: 0 auto 2rem;
   }
 
-  .body-large {
+  .body-large,
+  .guide-intro {
     font-size: 1.1rem !important;
   }
 
@@ -412,7 +435,8 @@
     padding: 0.5rem 0.9rem;
   }
 
-  .body-large {
+  .body-large,
+  .guide-intro {
     font-size: 1.05rem !important;
   }
 
@@ -480,7 +504,8 @@
     letter-spacing: 0.18em;
   }
 
-  .body-large {
+  .body-large,
+  .guide-intro {
     font-size: 1rem !important;
     line-height: 1.65;
   }
@@ -527,7 +552,8 @@
     letter-spacing: 0.14em;
   }
 
-  .body-large {
+  .body-large,
+  .guide-intro {
     font-size: 0.95rem !important;
   }
 
@@ -659,8 +685,8 @@
 .credentials-block {
   margin: 1.75rem 0 1.5rem;
   padding: 1.25rem 1.35rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(201, 162, 39, 0.2);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   border-radius: 14px;
   position: relative;
   overflow: hidden;
@@ -686,6 +712,18 @@
   font-weight: 600;
   color: #c9a227;
   margin-bottom: 0.9rem;
+}
+
+/* Bold version of credentials heading */
+.credentials-heading-bold {
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #1a120b;
+  letter-spacing: 0.12em;
+  padding: 0.35rem 0.75rem;
+  background: linear-gradient(135deg, #f5e6b8, #e6c87a);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
 }
 
 .credentials-heading i {
@@ -717,6 +755,13 @@
   opacity: 0;
   transform: translateX(-8px);
   animation: credentialFadeIn 0.45s ease forwards;
+}
+
+/* Bold credential items */
+.credential-item-bold {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #2a1f15;
 }
 
 .credential-item:nth-child(1) { animation-delay: 0.05s; }

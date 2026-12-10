@@ -53,7 +53,7 @@ if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
 }
 
 /* =========================================================
-   TRUST PROXY (for Render, Railway, Heroku, etc.)
+   TRUST PROXY
    ========================================================= */
 
 if (IS_PRODUCTION) {
@@ -72,23 +72,23 @@ const allowedOrigins = process.env.CLIENT_ORIGIN
 app.use(
   cors({
     origin(origin, callback) {
-      // Server-to-server / tools without Origin header
-      if (!origin) {
-        return callback(null, true);
-      }
-
+      if (!origin) return callback(null, true);
       const normalizedOrigin = origin.replace(/\/$/, '');
-
       if (allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
-
       console.warn(`[CORS] Blocked origin: ${origin}`);
       return callback(new Error('Origin not allowed by CORS'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Range'],
+    exposedHeaders: [
+      'Content-Range',
+      'Accept-Ranges',
+      'Content-Length',
+      'Content-Type',
+    ],
   })
 );
 
@@ -105,23 +105,35 @@ app.use(
 
 /* =========================================================
    STATIC UPLOADS
+   Single source of truth: <server>/uploads
+   Must match multer's UPLOAD_ROOT in server/middleware/upload.js
    ========================================================= */
 
-const uploadsDir = path.resolve(__dirname, '../uploads');
+const uploadsDir = path.resolve(__dirname, 'uploads');
+const videosDir = path.join(uploadsDir, 'videos');
+const thumbnailsDir = path.join(uploadsDir, 'thumbnails');
 
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-  console.log(`📁 Uploads directory created: ${uploadsDir}`);
+for (const dir of [uploadsDir, videosDir, thumbnailsDir]) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 }
+
+console.log(`📁 Serving uploads from: ${uploadsDir}`);
 
 app.use(
   '/uploads',
   express.static(uploadsDir, {
     maxAge: '7d',
-    fallthrough: true,
+    fallthrough: true, // let 404 handler run if file is truly missing
     setHeaders(res) {
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader(
+        'Access-Control-Expose-Headers',
+        'Content-Range, Accept-Ranges, Content-Length'
+      );
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     },
   })
 );
@@ -163,7 +175,6 @@ const paymentLimiter = rateLimit({
   message: { message: 'Too many payment attempts. Please try again later.' },
 });
 
-// Health check bypasses general limiter
 app.use('/api/', (req, res, next) => {
   if (req.path === '/health') return next();
   return generalLimiter(req, res, next);
@@ -175,7 +186,6 @@ app.use('/api/', (req, res, next) => {
 
 app.get('/api/health', (_req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
-
   res.status(databaseConnected ? 200 : 503).json({
     success: databaseConnected,
     status: databaseConnected ? 'ok' : 'database_unavailable',
@@ -229,7 +239,6 @@ app.use((err, _req, res, _next) => {
 
   if (res.headersSent) return;
 
-  /* ---- CORS errors ---- */
   if (err.message === 'Origin not allowed by CORS') {
     return res.status(403).json({
       success: false,
@@ -237,7 +246,6 @@ app.use((err, _req, res, _next) => {
     });
   }
 
-  /* ---- Multer upload errors ---- */
   if (err.name === 'MulterError') {
     return res.status(400).json({
       success: false,
@@ -245,7 +253,6 @@ app.use((err, _req, res, _next) => {
     });
   }
 
-  /* ---- Mongoose validation ---- */
   if (err.name === 'ValidationError') {
     return res.status(400).json({
       success: false,
@@ -254,7 +261,6 @@ app.use((err, _req, res, _next) => {
     });
   }
 
-  /* ---- Duplicate key (MongoDB) ---- */
   if (err.code === 11000) {
     return res.status(409).json({
       success: false,
@@ -263,7 +269,6 @@ app.use((err, _req, res, _next) => {
     });
   }
 
-  /* ---- JWT errors ---- */
   if (
     err.name === 'JsonWebTokenError' ||
     err.name === 'UnauthorizedError' ||
@@ -275,7 +280,6 @@ app.use((err, _req, res, _next) => {
     });
   }
 
-  /* ---- Default ---- */
   const statusCode = err.status || err.statusCode || 500;
 
   return res.status(statusCode).json({
@@ -297,7 +301,6 @@ const startServer = async () => {
     console.log('Connecting to MongoDB...');
 
     await mongoose.connect(process.env.MONGODB_URI, {
-      // Recommended connection options
       serverSelectionTimeoutMS: 15000,
       socketTimeoutMS: 45000,
     });
@@ -320,7 +323,7 @@ const startServer = async () => {
       console.log(`Blogs       : /api/blogs`);
       console.log(`Payments    : /api/razorpay`);
       console.log(`Admin       : /api/admin`);
-      console.log(`Uploads     : /uploads`);
+      console.log(`Uploads     : /uploads  →  ${uploadsDir}`);
       console.log('--------------------------------------');
     });
   } catch (error) {
@@ -347,7 +350,6 @@ const shutdown = async (signal) => {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     }
-
     await mongoose.connection.close();
     console.log('✅ Server shutdown completed.');
     process.exit(0);
@@ -360,7 +362,6 @@ const shutdown = async (signal) => {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-/* Handle uncaught errors gracefully */
 process.on('unhandledRejection', (reason) => {
   console.error('[UNHANDLED REJECTION]', reason);
 });

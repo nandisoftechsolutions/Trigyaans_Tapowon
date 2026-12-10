@@ -5,14 +5,21 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, '../../');
 
-/* Ensure folders exist */
-const videoDir = path.join(ROOT, 'uploads/videos');
-const thumbDir = path.join(ROOT, 'uploads/thumbnails');
+/* -----------------------------------------------------------
+   Upload root: <server>/uploads  (same folder index.js serves)
+   This file lives at <server>/middleware/upload.js,
+   so ../ = <server>/
+   ----------------------------------------------------------- */
+const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
+const videoDir = path.join(UPLOAD_ROOT, 'videos');
+const thumbDir = path.join(UPLOAD_ROOT, 'thumbnails');
+
 for (const dir of [videoDir, thumbDir]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
+
+console.log(`📁 Multer upload root: ${UPLOAD_ROOT}`);
 
 /* Storage config */
 const storage = multer.diskStorage({
@@ -63,4 +70,5 @@ export const UPLOAD_PATHS = {
   thumbnails: '/uploads/thumbnails',
   videoDir,
   thumbDir,
+  uploadRoot: UPLOAD_ROOT,
 };

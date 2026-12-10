@@ -14,7 +14,6 @@ const videoSchema = new mongoose.Schema(
       trim: true,
       maxlength: 500,
     },
-    // Source type: 'upload' (local file) or 'url' (external)
     sourceType: {
       type: String,
       enum: ['upload', 'url'],
@@ -27,15 +26,12 @@ const videoSchema = new mongoose.Schema(
       trim: true,
       maxlength: 1000,
     },
-    // Absolute path for external videos (used for embedding)
-    // For uploaded files, this stays empty
     thumbnailUrl: {
       type: String,
       default: '',
       trim: true,
       maxlength: 1000,
     },
-    // Extracted or manually entered duration (e.g. "3:32")
     duration: {
       type: String,
       default: '',
@@ -68,12 +64,24 @@ const videoSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+/* Helper — ensure local upload paths always start with /uploads */
+function normalizeLocal(url) {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  // Strip a leading "uploads/" if it's missing a slash, then ensure /uploads/ prefix
+  const stripped = trimmed.replace(/^\/?uploads\/?/, '');
+  return `/uploads/${stripped}`;
+}
+
 /* Helper — detect provider & embed URL */
 videoSchema.methods.getEmbedInfo = function () {
-  const url = this.videoUrl;
+  const rawUrl = this.videoUrl;
 
   // YouTube
-  const ytMatch = url.match(
+  const ytMatch = rawUrl.match(
     /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
   );
   if (ytMatch) {
@@ -90,7 +98,7 @@ videoSchema.methods.getEmbedInfo = function () {
   }
 
   // Vimeo
-  const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+  const vimeoMatch = rawUrl.match(/vimeo\.com\/(\d+)/);
   if (vimeoMatch) {
     return {
       provider: 'vimeo',
@@ -104,21 +112,23 @@ videoSchema.methods.getEmbedInfo = function () {
 
   // Local uploaded file
   if (this.sourceType === 'upload') {
+    const localUrl = normalizeLocal(rawUrl);
     return {
       provider: 'file',
       id: null,
-      embedUrl: url,
-      watchUrl: url,
-      thumbnail: this.thumbnailUrl,
+      embedUrl: localUrl,
+      watchUrl: localUrl,
+      thumbnail: this.thumbnailUrl ? normalizeLocal(this.thumbnailUrl) : '',
       isExternal: false,
     };
   }
 
+  // Unknown external
   return {
     provider: 'unknown',
     id: null,
-    embedUrl: url,
-    watchUrl: url,
+    embedUrl: rawUrl,
+    watchUrl: rawUrl,
     thumbnail: this.thumbnailUrl,
     isExternal: true,
   };

@@ -134,9 +134,9 @@ export default function GuideSection() {
               </Reveal>
 
               <Reveal delay={150}>
-                <p className="body-large">
-                  Thara Sachin has 19 years of solid expertise in holistic healing
-                  and spiritual teachings. She has transformed{' '}
+                <p className="guide-intro">
+                  <mark className="guide-highlight">19 years of solid expertise</mark>{' '}
+                  in holistic healing and spiritual teachings. She has transformed{' '}
                   <strong>11,000+ lives</strong> through Trigyaans Tapowon's various
                   healing programs.
                 </p>
@@ -155,13 +155,13 @@ export default function GuideSection() {
               {/* ==================== CREDENTIALS ==================== */}
               <Reveal delay={170}>
                 <div className="credentials-block">
-                  <span className="credentials-heading">
+                  <span className="credentials-heading credentials-heading-bold">
                     <i className="bi bi-award-fill" aria-hidden="true" />
                     CERTIFICATIONS & RECOGNITION
                   </span>
                   <ul className="credentials-list">
                     {CREDENTIALS.map((item) => (
-                      <li key={item.text} className="credential-item">
+                      <li key={item.text} className="credential-item credential-item-bold">
                         <i className={`bi ${item.icon}`} aria-hidden="true" />
                         <span>{item.text}</span>
                       </li>

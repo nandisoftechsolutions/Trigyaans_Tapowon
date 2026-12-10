@@ -55,6 +55,13 @@ export default function StoriesSection() {
     }
   }
 
+  // Helper to resolve video URL properly
+  const getVideoSrc = (video) => {
+    const rawUrl = video.embed?.embedUrl || video.videoUrl;
+    if (!rawUrl) return '';
+    return rawUrl.startsWith('/') ? `${API_BASE}${rawUrl}` : rawUrl;
+  };
+
   return (
     <>
       <section className="section-pad stories-section" id="stories">
@@ -167,15 +174,17 @@ export default function StoriesSection() {
           <div className="story-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="story-modal-video">
               <video
-                src={
-                  activeVideo.embed?.embedUrl?.startsWith('/')
-                    ? `${API_BASE}${activeVideo.embed.embedUrl}`
-                    : activeVideo.embed?.embedUrl
-                }
+                src={getVideoSrc(activeVideo)}
                 controls
                 autoPlay
-                style={{ width: '100%', height: '100%' }}
-              />
+                playsInline
+                preload="metadata"
+                style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
+              >
+                {/* Added type="video/mp4" to help browser identify the format */}
+                <source src={getVideoSrc(activeVideo)} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
             </div>
             <div className="story-modal-info">
               <h3>{activeVideo.title}</h3>
