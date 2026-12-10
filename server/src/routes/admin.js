@@ -4,11 +4,7 @@ import Admin from '../models/Admin.js';
 import Booking from '../models/Booking.js';
 import Video from '../models/Video.js';
 import Blog, { slugify } from '../models/Blog.js';
-import { upload, UPLOAD_PATHS } from '../middleware/upload.js';
-import {
-  extractVideoDuration,
-  extractVideoThumbnail,
-} from '../utils/videoMeta.js';
+import { upload, uploadToCloudinary } from '../middleware/upload.js';
 import { signToken, requireAdmin, requireRole } from '../middleware/auth.js';
 
 const router = Router();
@@ -232,7 +228,7 @@ router.delete('/bookings/:id', requireAdmin, async (req, res, next) => {
 });
 
 /* =========================================================
-   VIDEOS — ADMIN CRUD (WITH MULTER SUPPORT)
+   VIDEOS — ADMIN CRUD (CLOUDINARY UPLOAD)
    ========================================================= */
 
 /* GET /api/admin/videos — list all (including drafts) */
@@ -302,23 +298,18 @@ router.post(
 
       if (uploadedVideo) {
         finalSourceType = 'upload';
-        finalVideoUrl = `${UPLOAD_PATHS.videos}/${uploadedVideo.filename}`;
 
-        if (!finalDuration) {
-          const meta = await extractVideoDuration(uploadedVideo.path);
-          finalDuration = meta.duration;
-        }
+        // Upload video to Cloudinary → absolute https URL
+        finalVideoUrl = await uploadToCloudinary(uploadedVideo, 'videos');
 
-        if (!finalThumbnailUrl) {
-          const generated = await extractVideoThumbnail(
-            uploadedVideo.path,
-            UPLOAD_PATHS.thumbDir
-          );
-          finalThumbnailUrl = generated || '';
-        }
-
+        // Cloudinary can auto-generate a thumbnail for videos,
+        // but we keep it simple: only use the explicit thumbnail if provided.
         if (uploadedThumbnail) {
-          finalThumbnailUrl = `${UPLOAD_PATHS.thumbnails}/${uploadedThumbnail.filename}`;
+          finalThumbnailUrl = await uploadToCloudinary(uploadedThumbnail, 'thumbnails');
+        } else if (!finalThumbnailUrl) {
+          // Derive a thumbnail URL from the Cloudinary video URL
+          // (Cloudinary supports .jpg for videos → first frame)
+          finalThumbnailUrl = finalVideoUrl.replace(/\.(mp4|webm|ogg|mov)$/i, '.jpg');
         }
       } else {
         if (!videoUrl || typeof videoUrl !== 'string' || !videoUrl.trim()) {
@@ -337,7 +328,7 @@ router.post(
         finalVideoUrl = videoUrl.trim();
 
         if (uploadedThumbnail) {
-          finalThumbnailUrl = `${UPLOAD_PATHS.thumbnails}/${uploadedThumbnail.filename}`;
+          finalThumbnailUrl = await uploadToCloudinary(uploadedThumbnail, 'thumbnails');
         }
       }
 
@@ -423,12 +414,7 @@ router.patch(
 
       if (uploadedVideo) {
         updates.sourceType = 'upload';
-        updates.videoUrl = `${UPLOAD_PATHS.videos}/${uploadedVideo.filename}`;
-
-        if (!updates.duration) {
-          const meta = await extractVideoDuration(uploadedVideo.path);
-          if (meta.duration) updates.duration = meta.duration;
-        }
+        updates.videoUrl = await uploadToCloudinary(uploadedVideo, 'videos');
       } else if (typeof videoUrl === 'string' && videoUrl.trim()) {
         try {
           new URL(videoUrl.trim());
@@ -440,7 +426,7 @@ router.patch(
       }
 
       if (uploadedThumbnail) {
-        updates.thumbnailUrl = `${UPLOAD_PATHS.thumbnails}/${uploadedThumbnail.filename}`;
+        updates.thumbnailUrl = await uploadToCloudinary(uploadedThumbnail, 'thumbnails');
       } else if (typeof thumbnailUrl === 'string') {
         updates.thumbnailUrl = thumbnailUrl.trim();
       }
@@ -755,14 +741,12 @@ router.patch(
 
       const isSelf = req.params.id === String(req.admin._id);
 
-      /* Prevent self-demotion */
       if (isSelf && req.body.role === 'admin') {
         return res.status(400).json({
           message: 'You cannot change your own role. Ask another superadmin.',
         });
       }
 
-      /* Prevent self-deactivation */
       if (isSelf && req.body.isActive === false) {
         return res.status(400).json({
           message: 'You cannot deactivate your own account.',
@@ -793,7 +777,7 @@ router.patch(
       }
 
       if (typeof password === 'string' && password.length >= 8) {
-        admin.passwordHash = password; // re-hashed by pre-save hook
+        admin.passwordHash = password;
       } else if (password && password.length > 0) {
         return res
           .status(400)

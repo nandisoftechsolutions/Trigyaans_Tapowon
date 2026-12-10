@@ -5,9 +5,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import fs from 'node:fs';
 
 import bookingRoutes from './routes/bookings.js';
 import razorpayRoutes from './routes/razorpay.js';
@@ -15,9 +12,6 @@ import adminRoutes from './routes/admin.js';
 import videoRoutes from './routes/videos.js';
 import contactRoutes from './routes/contact.js';
 import blogRoutes from './routes/blogs.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -49,6 +43,16 @@ if (!process.env.CLIENT_ORIGIN) {
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
   console.warn(
     'WARNING: Razorpay credentials are missing. Payment endpoints may fail.'
+  );
+}
+
+if (
+  !process.env.CLOUDINARY_CLOUD_NAME ||
+  !process.env.CLOUDINARY_API_KEY ||
+  !process.env.CLOUDINARY_API_SECRET
+) {
+  console.warn(
+    'WARNING: Cloudinary credentials are missing. Video uploads will fail.'
   );
 }
 
@@ -100,41 +104,6 @@ app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     crossOriginEmbedderPolicy: false,
-  })
-);
-
-/* =========================================================
-   STATIC UPLOADS
-   Single source of truth: <server>/uploads
-   Must match multer's UPLOAD_ROOT in server/middleware/upload.js
-   ========================================================= */
-
-const uploadsDir = path.resolve(__dirname, 'uploads');
-const videosDir = path.join(uploadsDir, 'videos');
-const thumbnailsDir = path.join(uploadsDir, 'thumbnails');
-
-for (const dir of [uploadsDir, videosDir, thumbnailsDir]) {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
-
-console.log(`📁 Serving uploads from: ${uploadsDir}`);
-
-app.use(
-  '/uploads',
-  express.static(uploadsDir, {
-    maxAge: '7d',
-    fallthrough: true, // let 404 handler run if file is truly missing
-    setHeaders(res) {
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader(
-        'Access-Control-Expose-Headers',
-        'Content-Range, Accept-Ranges, Content-Length'
-      );
-      res.setHeader('Accept-Ranges', 'bytes');
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    },
   })
 );
 
@@ -309,6 +278,12 @@ const startServer = async () => {
 
     server = app.listen(PORT, '0.0.0.0', () => {
       const baseUrl = IS_PRODUCTION ? '(production)' : `http://localhost:${PORT}`;
+      const cloudinaryReady = Boolean(
+        process.env.CLOUDINARY_CLOUD_NAME &&
+          process.env.CLOUDINARY_API_KEY &&
+          process.env.CLOUDINARY_API_SECRET
+      );
+
       console.log('--------------------------------------');
       console.log('🚀 TRIGYAANS TAPOWON API');
       console.log('--------------------------------------');
@@ -323,7 +298,9 @@ const startServer = async () => {
       console.log(`Blogs       : /api/blogs`);
       console.log(`Payments    : /api/razorpay`);
       console.log(`Admin       : /api/admin`);
-      console.log(`Uploads     : /uploads  →  ${uploadsDir}`);
+      console.log(
+        `Video store : ${cloudinaryReady ? 'Cloudinary ✅' : 'NOT CONFIGURED ❌'}`
+      );
       console.log('--------------------------------------');
     });
   } catch (error) {

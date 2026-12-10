@@ -1,74 +1,161 @@
 import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+/* =========================================================
+   CLOUDINARY — lazy-load so a missing package gives a clear error
+   ========================================================= */
 
-/* -----------------------------------------------------------
-   Upload root: <server>/uploads  (same folder index.js serves)
-   This file lives at <server>/middleware/upload.js,
-   so ../ = <server>/
-   ----------------------------------------------------------- */
-const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
-const videoDir = path.join(UPLOAD_ROOT, 'videos');
-const thumbDir = path.join(UPLOAD_ROOT, 'thumbnails');
+let cloudinary = null;
 
-for (const dir of [videoDir, thumbDir]) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+try {
+  const mod = await import('cloudinary');
+  cloudinary = mod.v2;
+} catch (err) {
+  console.error(
+    '\n❌ FATAL: The "cloudinary" package is not installed.\n' +
+      '   Run:  cd server && npm install cloudinary\n' +
+      '   Then restart the server with "npm run dev".\n'
+  );
+  throw err;
 }
 
-console.log(`📁 Multer upload root: ${UPLOAD_ROOT}`);
+/* =========================================================
+   CLOUDINARY CONFIG
+   ========================================================= */
 
-/* Storage config */
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (file.fieldname === 'video') cb(null, videoDir);
-    else if (file.fieldname === 'thumbnail') cb(null, thumbDir);
-    else cb(new Error('Unknown field'));
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-    cb(null, unique);
-  },
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
 });
 
-/* File filter */
-function fileFilter(req, file, cb) {
+const CLOUDINARY_ENABLED = Boolean(
+  process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+);
+
+if (!CLOUDINARY_ENABLED) {
+  console.warn(
+    '[upload] Cloudinary is NOT configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET in server/.env and restart.'
+  );
+} else {
+  console.log(
+    `[upload] Cloudinary ready → cloud="${process.env.CLOUDINARY_CLOUD_NAME}"`
+  );
+}
+
+/* =========================================================
+   MULTER — memory storage (buffers go straight to Cloudinary)
+   ========================================================= */
+
+const allowedVideoExts = ['.mp4', '.webm', '.ogg', '.mov'];
+const allowedThumbExts = ['.jpg', '.jpeg', '.png', '.webp'];
+
+function fileFilter(_req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
   if (file.fieldname === 'video') {
-    const allowed = ['.mp4', '.webm', '.ogg', '.mov'];
-    if (!allowed.includes(path.extname(file.originalname).toLowerCase())) {
+    if (!allowedVideoExts.includes(ext)) {
       return cb(
-        new Error('Only mp4, webm, ogg, mov videos are allowed.'),
+        new Error(
+          `Only ${allowedVideoExts.join(', ')} videos are allowed. Got: "${ext || '(none)'}".`
+        ),
         false
       );
     }
   } else if (file.fieldname === 'thumbnail') {
-    const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
-    if (!allowed.includes(path.extname(file.originalname).toLowerCase())) {
+    if (!allowedThumbExts.includes(ext)) {
       return cb(
-        new Error('Only jpg, png, webp images are allowed for thumbnails.'),
+        new Error(
+          `Only ${allowedThumbExts.join(', ')} images are allowed for thumbnails. Got: "${ext || '(none)'}".`
+        ),
         false
       );
     }
+  } else {
+    // Unknown field — reject explicitly instead of silently accepting
+    return cb(new Error(`Unexpected file field: "${file.fieldname}".`), false);
   }
   cb(null, true);
 }
 
 export const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: {
     fileSize: 500 * 1024 * 1024, // 500 MB
   },
 });
 
+/* =========================================================
+   UPLOAD HELPER — puts a buffer into Cloudinary, returns URL
+   ========================================================= */
+
+function uploadBufferToCloudinary(buffer, { folder, resourceType = 'auto', filename }) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: resourceType,
+        public_id: filename
+          ? filename.replace(/\.[^.]+$/, '') // Cloudinary adds the ext
+          : undefined,
+        // For videos: 'video' resource_type yields playable URLs.
+        // For images: 'image' resource_type yields optimized URLs.
+      },
+      (error, result) => {
+        if (error) {
+          // Wrap with context so the global error handler gives a readable message
+          const wrapped = new Error(
+            `Cloudinary upload failed: ${error.message || 'unknown error'}`
+          );
+          wrapped.cause = error;
+          wrapped.http_code = error.http_code;
+          return reject(wrapped);
+        }
+        resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
+}
+
+export async function uploadToCloudinary(file, kind /* 'videos' | 'thumbnails' */) {
+  if (!CLOUDINARY_ENABLED) {
+    throw new Error(
+      'Cloudinary is not configured. Check CLOUDINARY_* environment variables on the server.'
+    );
+  }
+  if (!file || !file.buffer || !file.buffer.length) {
+    throw new Error(
+      `Empty file buffer for "${kind}". The upload may have been rejected by multer.`
+    );
+  }
+
+  const resourceType = kind === 'videos' ? 'video' : 'image';
+  const result = await uploadBufferToCloudinary(file.buffer, {
+    folder: `trigyaans/${kind}`,
+    resourceType,
+    filename: file.originalname,
+  });
+
+  if (!result || !result.secure_url) {
+    throw new Error(
+      `Cloudinary returned no secure_url for "${kind}". Response: ${JSON.stringify(result)}`
+    );
+  }
+
+  return result.secure_url;
+}
+
+/* =========================================================
+   Backwards-compat export
+   ========================================================= */
+
 export const UPLOAD_PATHS = {
   videos: '/uploads/videos',
   thumbnails: '/uploads/thumbnails',
-  videoDir,
-  thumbDir,
-  uploadRoot: UPLOAD_ROOT,
+  cloudinaryEnabled: CLOUDINARY_ENABLED,
 };

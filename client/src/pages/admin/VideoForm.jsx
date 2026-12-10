@@ -17,6 +17,17 @@ const EMPTY = {
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/api$/, '');
 
+// Resolve any media URL (absolute Cloudinary, protocol-relative, or legacy /uploads)
+function resolveMedia(url) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url;
+  }
+  if (url.startsWith('//')) return `https:${url}`;
+  if (url.startsWith('/')) return `${API_BASE}${url}`;
+  return `${API_BASE}/${url}`;
+}
+
 export default function VideoForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -38,6 +49,14 @@ export default function VideoForm() {
 
   const videoInputRef = useRef(null);
   const thumbInputRef = useRef(null);
+  const objectUrlsRef = useRef([]);
+
+  // Clean up blob URLs on unmount to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      objectUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, []);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -46,19 +65,17 @@ export default function VideoForm() {
       .then((v) => {
         setForm({ ...EMPTY, ...v });
         setSourceMode(v.sourceType === 'upload' ? 'upload' : 'url');
+
+        // Resolve the video preview URL correctly for both Cloudinary
+        // absolute URLs and legacy relative /uploads paths.
         if (v.videoUrl) {
-          if (v.sourceType === 'upload') {
-            setVideoPreview(`${API_BASE}${v.videoUrl}`);
-          } else {
-            setVideoPreview(v.videoUrl);
-          }
+          setVideoPreview(resolveMedia(v.videoUrl));
         }
-        if (v.thumbnailUrl) {
-          if (v.thumbnailUrl.startsWith('/')) {
-            setThumbPreview(`${API_BASE}${v.thumbnailUrl}`);
-          } else {
-            setThumbPreview(v.thumbnailUrl);
-          }
+
+        // Same for the thumbnail preview.
+        const thumbRaw = v.embed?.thumbnail || v.thumbnailUrl;
+        if (thumbRaw) {
+          setThumbPreview(resolveMedia(thumbRaw));
         }
       })
       .catch(() =>
@@ -85,13 +102,16 @@ export default function VideoForm() {
     }
 
     setVideoFile(file);
-    setVideoPreview(URL.createObjectURL(file));
     setError('');
+
+    const blobUrl = URL.createObjectURL(file);
+    objectUrlsRef.current.push(blobUrl);
+    setVideoPreview(blobUrl);
 
     setExtractingMeta(true);
     const video = document.createElement('video');
     video.preload = 'metadata';
-    video.src = URL.createObjectURL(file);
+    video.src = blobUrl;
     video.onloadedmetadata = () => {
       const total = Math.floor(video.duration);
       const mins = Math.floor(total / 60);
@@ -100,7 +120,6 @@ export default function VideoForm() {
         ...p,
         duration: `${mins}:${String(secs).padStart(2, '0')}`,
       }));
-      URL.revokeObjectURL(video.src);
       setExtractingMeta(false);
     };
     video.onerror = () => {
@@ -112,7 +131,10 @@ export default function VideoForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     setThumbFile(file);
-    setThumbPreview(URL.createObjectURL(file));
+
+    const blobUrl = URL.createObjectURL(file);
+    objectUrlsRef.current.push(blobUrl);
+    setThumbPreview(blobUrl);
   }
 
   async function submit(e) {
@@ -160,12 +182,6 @@ export default function VideoForm() {
         fd.append('thumbnail', thumbFile, thumbFile.name);
       }
 
-      /* DEBUG: log every field being sent */
-      console.log('📤 Sending FormData:');
-      for (const [key, val] of fd.entries()) {
-        console.log(`  ${key}:`, val instanceof File ? `File(${val.name}, ${val.size}b, ${val.type})` : val);
-      }
-
       if (isEdit) {
         await adminVideos.updateMultipart(id, fd);
       } else {
@@ -173,7 +189,6 @@ export default function VideoForm() {
       }
       navigate('/admin/videos');
     } catch (err) {
-      /* Enhanced error extraction */
       const status = err.response?.status;
       const data = err.response?.data;
 
@@ -189,28 +204,24 @@ export default function VideoForm() {
 
       setError(`[${status || 'network'}] ${msg}`);
 
-      /* Show debug info */
-      setDebugInfo(
-        JSON.stringify(
-          {
-            status,
-            data,
-            config: {
-              url: err.config?.url,
-              method: err.config?.method,
-              headers: err.config?.headers,
+      // Only expose full debug panel outside production
+      if (import.meta.env.DEV) {
+        setDebugInfo(
+          JSON.stringify(
+            {
+              status,
+              data,
+              config: {
+                url: err.config?.url,
+                method: err.config?.method,
+              },
             },
-          },
-          null,
-          2
-        )
-      );
-
-      console.error('❌ Upload failed:', {
-        status,
-        data,
-        error: err,
-      });
+            null,
+            2
+          )
+        );
+        console.error('❌ Upload failed:', { status, data, error: err });
+      }
     } finally {
       setSaving(false);
     }
@@ -316,6 +327,11 @@ export default function VideoForm() {
                   src={videoPreview}
                   controls
                   className="admin-video-preview"
+                  onError={() => {
+                    setError(
+                      'Could not preview this video. It may still upload fine — try saving.'
+                    );
+                  }}
                 />
               )}
             </div>
@@ -344,6 +360,7 @@ export default function VideoForm() {
                   src={thumbPreview}
                   alt="thumbnail preview"
                   className="admin-thumb-preview"
+                  onError={() => setThumbPreview('')}
                 />
               )}
             </div>

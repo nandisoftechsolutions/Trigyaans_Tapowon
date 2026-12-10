@@ -24,12 +24,21 @@ function resolveMedia(url) {
   return `${API_BASE}/${url}`;
 }
 
+// Derive a video MIME type from the file extension (Cloudinary URLs usually end in .mp4)
+function guessVideoType(url) {
+  const clean = (url || '').split('?')[0].toLowerCase();
+  if (clean.endsWith('.webm')) return 'video/webm';
+  if (clean.endsWith('.ogg')) return 'video/ogg';
+  if (clean.endsWith('.mov')) return 'video/quicktime';
+  return 'video/mp4';
+}
+
 export default function Stories() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeVideo, setActiveVideo] = useState(null);
-  const [videoError, setVideoError] = useState(false);
+  const [videoError, setVideoError] = useState(null); // { src, code }
 
   useEffect(() => {
     let cancelled = false;
@@ -64,9 +73,9 @@ export default function Stories() {
     };
   }, [activeVideo]);
 
-  // Reset video error state whenever a new video is opened
+  // Reset video error whenever a new video is opened
   useEffect(() => {
-    setVideoError(false);
+    setVideoError(null);
   }, [activeVideo]);
 
   const getThumb = (v, i) => {
@@ -195,14 +204,27 @@ export default function Stories() {
                   videoError ? (
                     <div className="story-modal-video-error">
                       <i className="bi bi-exclamation-triangle" aria-hidden="true" />
-                      <p>This video could not be loaded.</p>
-                      <a
-                        href={getVideoUrl(activeVideo)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <p>
+                        This video could not be loaded
+                        {videoError.code ? ` (code ${videoError.code})` : ''}.
+                      </p>
+                      <p className="story-modal-video-hint">
+                        The video may have been removed or the storage bucket is
+                        unreachable.
+                      </p>
+                      <button
+                        type="button"
+                        className="story-modal-video-retry"
+                        onClick={() =>
+                          window.open(
+                            videoError.src || getVideoUrl(activeVideo),
+                            '_blank',
+                            'noopener,noreferrer'
+                          )
+                        }
                       >
                         Open video in new tab
-                      </a>
+                      </button>
                     </div>
                   ) : (
                     <video
@@ -212,11 +234,19 @@ export default function Stories() {
                       autoPlay
                       playsInline
                       preload="metadata"
-                      crossOrigin="anonymous"
-                      onError={() => setVideoError(true)}
+                      onError={(e) => {
+                        const el = e.currentTarget;
+                        setVideoError({
+                          src: el?.currentSrc || getVideoUrl(activeVideo),
+                          code: el?.error?.code || null,
+                        });
+                      }}
                       style={{ width: '100%', height: '100%', background: '#000' }}
                     >
-                      <source src={getVideoUrl(activeVideo)} type="video/mp4" />
+                      <source
+                        src={getVideoUrl(activeVideo)}
+                        type={guessVideoType(getVideoUrl(activeVideo))}
+                      />
                       Your browser does not support the video tag.
                     </video>
                   )

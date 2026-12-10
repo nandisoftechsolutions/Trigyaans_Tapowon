@@ -9,19 +9,51 @@ import './StoriesSection.css';
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/api$/, '');
 const STORY_IMAGES = [images.nature, images.bowl, images.method, images.hero];
 
+// Resolve any media URL (absolute, protocol-relative, or relative-to-API)
+function resolveMedia(url) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url;
+  }
+  if (url.startsWith('//')) return `https:${url}`;
+  if (url.startsWith('/')) return `${API_BASE}${url}`;
+  return `${API_BASE}/${url}`;
+}
+
+// Derive a video MIME type from the URL (Cloudinary may serve mp4, webm, mov)
+function guessVideoType(url) {
+  const clean = (url || '').split('?')[0].toLowerCase();
+  if (clean.endsWith('.webm')) return 'video/webm';
+  if (clean.endsWith('.ogg')) return 'video/ogg';
+  if (clean.endsWith('.mov')) return 'video/quicktime';
+  return 'video/mp4';
+}
+
 export default function StoriesSection() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeVideo, setActiveVideo] = useState(null);
+  const [videoError, setVideoError] = useState(null); // { src, code }
 
   useEffect(() => {
+    let cancelled = false;
     publicVideos
       .list()
-      .then((data) => setVideos((data.items || []).slice(0, 4)))
-      .catch(() => setVideos([]))
-      .finally(() => setLoading(false));
+      .then((data) => {
+        if (!cancelled) setVideos((data.items || []).slice(0, 4));
+      })
+      .catch(() => {
+        if (!cancelled) setVideos([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  // Close modal on Escape + lock scroll
   useEffect(() => {
     if (!activeVideo) return;
     const onKey = (e) => e.key === 'Escape' && setActiveVideo(null);
@@ -33,18 +65,29 @@ export default function StoriesSection() {
     };
   }, [activeVideo]);
 
+  // Reset error state when a new video opens
+  useEffect(() => {
+    setVideoError(null);
+  }, [activeVideo]);
+
   function thumb(v, i) {
-    if (v.embed?.thumbnail) {
-      return v.embed.thumbnail.startsWith('/')
-        ? `${API_BASE}${v.embed.thumbnail}`
-        : v.embed.thumbnail;
-    }
-    if (v.thumbnailUrl) {
-      return v.thumbnailUrl.startsWith('/')
-        ? `${API_BASE}${v.thumbnailUrl}`
-        : v.thumbnailUrl;
-    }
+    const raw = v.embed?.thumbnail || v.thumbnailUrl;
+    if (raw) return resolveMedia(raw);
     return STORY_IMAGES[i % STORY_IMAGES.length];
+  }
+
+  function getVideoSrc(video) {
+    const rawUrl = video.embed?.embedUrl || video.videoUrl;
+    if (!rawUrl) return '';
+    return resolveMedia(rawUrl);
+  }
+
+  function isFileVideo(v) {
+    // If the backend tells us it's an uploaded file, or if there's no
+    // embed provider but there is a videoUrl, treat it as a file.
+    if (v.embed?.provider === 'file') return true;
+    if (v.embed?.isExternal) return false;
+    return Boolean(v.videoUrl && !v.embed?.provider);
   }
 
   function handlePlay(v) {
@@ -54,13 +97,6 @@ export default function StoriesSection() {
       setActiveVideo(v);
     }
   }
-
-  // Helper to resolve video URL properly
-  const getVideoSrc = (video) => {
-    const rawUrl = video.embed?.embedUrl || video.videoUrl;
-    if (!rawUrl) return '';
-    return rawUrl.startsWith('/') ? `${API_BASE}${rawUrl}` : rawUrl;
-  };
 
   return (
     <>
@@ -173,18 +209,62 @@ export default function StoriesSection() {
           </button>
           <div className="story-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="story-modal-video">
-              <video
-                src={getVideoSrc(activeVideo)}
-                controls
-                autoPlay
-                playsInline
-                preload="metadata"
-                style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
-              >
-                {/* Added type="video/mp4" to help browser identify the format */}
-                <source src={getVideoSrc(activeVideo)} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
+              {isFileVideo(activeVideo) ? (
+                videoError ? (
+                  <div className="story-modal-video-error">
+                    <i className="bi bi-exclamation-triangle" aria-hidden="true" />
+                    <p>
+                      This video could not be loaded
+                      {videoError.code ? ` (code ${videoError.code})` : ''}.
+                    </p>
+                    <button
+                      type="button"
+                      className="story-modal-video-retry"
+                      onClick={() =>
+                        window.open(
+                          videoError.src || getVideoSrc(activeVideo),
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                    >
+                      Open video in new tab
+                    </button>
+                  </div>
+                ) : (
+                  <video
+                    key={getVideoSrc(activeVideo)}
+                    src={getVideoSrc(activeVideo)}
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    onError={(e) => {
+                      const el = e.currentTarget;
+                      setVideoError({
+                        src: el?.currentSrc || getVideoSrc(activeVideo),
+                        code: el?.error?.code || null,
+                      });
+                    }}
+                    style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
+                  >
+                    <source
+                      src={getVideoSrc(activeVideo)}
+                      type={guessVideoType(getVideoSrc(activeVideo))}
+                    />
+                    Your browser does not support the video tag.
+                  </video>
+                )
+              ) : (
+                <iframe
+                  src={activeVideo.embed?.embedUrl || ''}
+                  title={activeVideo.title}
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  style={{ width: '100%', height: '100%', border: 0 }}
+                />
+              )}
             </div>
             <div className="story-modal-info">
               <h3>{activeVideo.title}</h3>

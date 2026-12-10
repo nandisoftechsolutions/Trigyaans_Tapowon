@@ -85,8 +85,9 @@ export const adminVideos = {
   createMultipart: (formData, onProgress) =>
     adminApi
       .post('/videos', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        timeout: 300000, // 5 minutes for large uploads
+        // 🚨 FORCE AXIOS TO DROP THE JSON HEADER AND ATTACH THE BOUNDARY
+        headers: { 'Content-Type': undefined },
+        timeout: 300000,
         onUploadProgress: onProgress,
       })
       .then((r) => r.data),
@@ -94,7 +95,8 @@ export const adminVideos = {
   updateMultipart: (id, formData, onProgress) =>
     adminApi
       .patch(`/videos/${id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        // 🚨 FORCE AXIOS TO DROP THE JSON HEADER AND ATTACH THE BOUNDARY
+        headers: { 'Content-Type': undefined },
         timeout: 300000,
         onUploadProgress: onProgress,
       })
@@ -137,23 +139,12 @@ export const publicBlogs = {
    ADMIN USERS (superadmin only) — manage other admins
    ========================================================= */
 export const adminUsers = {
-  /* List all admins */
   list: () => adminApi.get('/users').then((r) => r.data),
-
-  /* Get single admin */
   get: (id) => adminApi.get(`/users/${id}`).then((r) => r.data),
-
-  /* Create new admin */
   create: (data) => adminApi.post('/users', data).then((r) => r.data),
-
-  /* Update admin (name, email, role, isActive, password) */
   update: (id, data) =>
     adminApi.patch(`/users/${id}`, data).then((r) => r.data),
-
-  /* Delete admin */
   remove: (id) => adminApi.delete(`/users/${id}`).then((r) => r.data),
-
-  /* Reset password (alternative to update) */
   resetPassword: (id, newPassword) =>
     adminApi
       .post(`/users/${id}/reset-password`, { newPassword })
@@ -168,7 +159,6 @@ export function getCurrentAdmin() {
   if (!token) return null;
 
   try {
-    // JWT payload is the middle segment
     const payload = JSON.parse(atob(token.split('.')[1]));
     return {
       _id: payload.sub,
