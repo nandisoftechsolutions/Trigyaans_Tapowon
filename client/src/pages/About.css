@@ -389,7 +389,7 @@
 }
 
 /* =========================================
-   MISSION
+   MISSION & VALUES
    ========================================= */
 .ab-mission {
   background: var(--ab-bg);
@@ -440,9 +440,6 @@
   margin: 0;
 }
 
-/* =========================================
-   VALUES
-   ========================================= */
 .ab-values {
   background: var(--ab-bg-alt);
 }
@@ -501,13 +498,9 @@
 }
 
 /* =========================================
-   GUIDE — portrait 9:16
+   GUIDE SECTION (Replicated from Home)
    ========================================= */
-.ab-guide {
-  background: var(--ab-bg);
-}
-
-.ab-guide-portrait {
+.ab-guide-portrait-wrap {
   position: relative;
   width: 100%;
   max-width: 340px;
@@ -522,86 +515,207 @@
 .ab-guide-portrait-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: center top;
   display: block;
-  transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 1s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.ab-guide-portrait:hover .ab-guide-portrait-img {
-  transform: scale(1.03);
+.ab-guide-portrait-wrap:hover .ab-guide-portrait-img {
+  transform: scale(1.05);
 }
 
 .ab-guide-tag {
   position: absolute;
   top: 1.5rem;
   left: 1.5rem;
-  padding: 0.55rem 1.05rem;
-  background: linear-gradient(135deg, var(--ab-gold-soft), var(--ab-gold));
-  color: var(--ab-ink);
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(135deg, #e6c87a, #d4af37);
+  color: #1a120b;
   font-family: var(--ab-font-sans);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   border-radius: 50px;
-  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
   z-index: 2;
 }
 
-.ab-body-large {
-  font-family: var(--ab-font-serif);
-  font-size: 1.2rem !important;
-  font-weight: 400;
-  line-height: 1.7;
-  color: var(--ab-ink-soft) !important;
-  margin-bottom: 1.15rem;
+.ab-guide-glow {
+  position: absolute;
+  inset: -15px;
+  border-radius: inherit;
+  background: radial-gradient(circle at 30% 20%, rgba(201, 162, 39, 0.4), transparent 65%);
+  filter: blur(30px);
+  z-index: -1;
+  animation: portraitGlowPulse 6s ease-in-out infinite;
+  pointer-events: none;
 }
 
-.ab-quote {
-  font-family: var(--ab-font-serif);
-  font-style: italic;
-  font-size: 1.4rem;
-  font-weight: 400;
-  line-height: 1.55;
-  color: var(--ab-ink-soft);
-  padding: 1.4rem 1.65rem;
-  margin: 2rem 0;
-  border-left: 3px solid var(--ab-gold);
-  background: linear-gradient(90deg, rgba(230, 200, 122, 0.1), rgba(230, 200, 122, 0.02));
-  border-radius: 8px;
-  box-shadow: var(--ab-shadow-sm);
+@keyframes portraitGlowPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
-.ab-text-link {
-  display: inline-flex;
+/* NEW STATS */
+.ab-guide-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.ab-guide-stat {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  font-family: var(--ab-font-sans);
-  font-weight: 700;
-  font-size: 0.94rem;
-  letter-spacing: 0.01em;
-  color: var(--ab-gold-deep);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
-  transition: all 0.35s ease;
-}
-
-.ab-text-link:hover {
-  color: var(--ab-ink);
-  border-bottom-color: var(--ab-gold);
-}
-
-/* =========================================
-   CERTIFICATES BLOCK
-   ========================================= */
-.ab-certificates-block {
-  margin: 2rem 0;
-  padding: 1.5rem 1.35rem;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  text-align: center;
+  padding: 1.25rem 0.5rem;
+  background: #fff;
+  border: 1px solid rgba(201, 162, 39, 0.2);
   border-radius: 16px;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 10px 30px rgba(26, 18, 11, 0.05);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.ab-guide-stat:hover {
+  transform: translateY(-6px);
+  border-color: #d4af37;
+  box-shadow: 0 15px 35px rgba(212, 175, 55, 0.15);
+}
+
+.ab-guide-stat-value {
+  font-family: var(--ab-font-serif);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #b8941f;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.ab-guide-stat-label {
+  font-family: var(--ab-font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5a4b3c;
+}
+
+/* GUIDE TEXT */
+.ab-guide-intro {
+  font-family: var(--ab-font-sans);
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: #4a3f33;
+  margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+
+.ab-guide-body {
+  font-family: var(--ab-font-sans);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: #5a4b3c;
+}
+
+.ab-guide-highlight {
+  background: linear-gradient(135deg, #fceabb 0%, #f8b500 100%);
+  color: #1a120b;
+  font-weight: 800;
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: 0 4px 12px rgba(248, 181, 0, 0.3);
+}
+
+/* BOLD CREDENTIALS */
+.ab-credentials-block {
+  margin: 2.5rem 0;
+  padding: 1.75rem;
+  background: #fff;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(26, 18, 11, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.ab-credentials-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #d4af37, #f8b500);
+}
+
+.ab-credentials-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.ab-credentials-heading-wrap i {
+  font-size: 1.5rem;
+  color: #d4af37;
+}
+
+.ab-credentials-heading-title {
+  font-family: var(--ab-font-serif);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #1a120b;
+  margin: 0;
+}
+
+.ab-credentials-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 576px) {
+  .ab-credentials-list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+}
+
+.ab-credential-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-family: var(--ab-font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2a1f15;
+  line-height: 1.4;
+}
+
+.ab-credential-item i {
+  color: #d4af37;
+  font-size: 1.1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+/* GALLERY */
+.ab-certificates-block {
+  margin: 2.5rem 0;
+  padding: 1.75rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .ab-certificates-heading {
@@ -610,7 +724,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .ab-certificates-eyebrow {
@@ -618,36 +732,36 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--ab-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
-  color: var(--ab-gold-deep);
+  letter-spacing: 0.15em;
+  color: #b8941f;
   text-transform: uppercase;
 }
 
 .ab-certificates-eyebrow i {
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .ab-certificates-hint {
   font-family: var(--ab-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   font-style: italic;
-  color: var(--ab-muted);
-  letter-spacing: 0.01em;
+  color: #8a7c6a;
 }
 
 .ab-certificates-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
+  align-items: start;
 }
 
 .ab-certificate-badge {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.75rem;
   padding: 0;
   background: transparent;
   border: none;
@@ -657,24 +771,24 @@
 }
 
 .ab-certificate-badge:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
 }
 
 .ab-certificate-img-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: #fdfaf5;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  box-shadow: 0 2px 10px rgba(26, 18, 11, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 4px 15px rgba(26, 18, 11, 0.08);
   transition: all 0.3s ease;
 }
 
 .ab-certificate-badge:hover .ab-certificate-img-wrap {
-  border-color: var(--ab-gold);
-  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.3);
+  border-color: #d4af37;
+  box-shadow: 0 12px 25px rgba(212, 175, 55, 0.25);
 }
 
 .ab-certificate-img-wrap img {
@@ -682,14 +796,14 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-  padding: 0.4rem;
+  padding: 0.5rem;
   background: #fdfaf5;
   display: block;
   transition: transform 0.4s ease;
 }
 
 .ab-certificate-badge:hover .ab-certificate-img-wrap img {
-  transform: scale(1.03);
+  transform: scale(1.05);
 }
 
 .ab-certificate-overlay {
@@ -698,9 +812,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(26, 18, 11, 0.6);
-  color: var(--ab-gold-soft);
-  font-size: 1.5rem;
+  background: rgba(26, 18, 11, 0.65);
+  color: #e6c87a;
+  font-size: 1.75rem;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -711,17 +825,59 @@
 
 .ab-certificate-label {
   font-family: var(--ab-font-sans);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ab-ink-soft);
-  line-height: 1.35;
+  color: #3d2f22;
+  line-height: 1.4;
   text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-height: 2.8em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* QUOTE */
+.ab-quote {
+  font-family: var(--ab-font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #1a120b;
+  padding: 1.5rem 1.75rem;
+  margin: 2.5rem 0;
+  border-left: 4px solid #d4af37;
+  background: linear-gradient(90deg, rgba(230, 200, 122, 0.15), rgba(230, 200, 122, 0.02));
+  border-radius: 0 12px 12px 0;
+  box-shadow: 0 4px 15px rgba(26, 18, 11, 0.05);
+}
+
+.ab-text-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--ab-font-sans);
+  font-weight: 800;
+  font-size: 1rem;
+  color: #b8941f;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+  transition: all 0.3s ease;
+}
+
+.ab-text-link:hover {
+  color: #1a120b;
+  border-bottom-color: #d4af37;
+}
+
+.ab-text-link i {
+  transition: transform 0.3s ease;
+}
+
+.ab-text-link:hover i {
+  transform: translate(3px, -3px);
 }
 
 /* =========================================
@@ -736,8 +892,8 @@
   justify-content: center;
   padding: 2rem;
   background: rgba(10, 7, 4, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   animation: abCertFadeIn 0.3s ease;
 }
 
@@ -748,27 +904,21 @@
 
 .ab-certificate-modal-content {
   position: relative;
-  max-width: 960px;
+  max-width: 1000px;
   max-height: 90vh;
   width: 100%;
   background: #fff;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
   animation: abCertSlideUp 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: flex;
   flex-direction: column;
 }
 
 @keyframes abCertSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .ab-certificate-modal-img {
@@ -781,26 +931,25 @@
 }
 
 .ab-certificate-modal-footer {
-  padding: 1rem 1.5rem;
-  border-top: 1px solid rgba(26, 18, 11, 0.08);
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid rgba(26, 18, 11, 0.1);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.35rem;
   background: #fdfaf5;
 }
 
 .ab-certificate-modal-title {
   font-family: var(--ab-font-serif);
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--ab-ink);
-  letter-spacing: -0.005em;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a120b;
 }
 
 .ab-certificate-modal-sub {
   font-family: var(--ab-font-sans);
-  font-size: 0.8rem;
-  color: var(--ab-muted);
+  font-size: 0.85rem;
+  color: #8a7c6a;
   font-style: italic;
 }
 
@@ -809,24 +958,23 @@
   top: 1.5rem;
   right: 1.5rem;
   z-index: 10;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: rgba(245, 239, 227, 0.15);
-  border: 1.5px solid rgba(245, 239, 227, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
   color: #fff;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  transition: all 0.3s ease;
 }
 
 .ab-certificate-modal-close:hover {
-  background: rgba(245, 239, 227, 0.25);
-  border-color: rgba(245, 239, 227, 0.8);
-  transform: rotate(90deg);
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(90deg) scale(1.1);
 }
 
 /* =========================================
@@ -997,9 +1145,9 @@
     padding-bottom: 50px;
   }
 
-  .ab-guide-portrait {
+  .ab-guide-portrait-wrap {
     max-width: 300px;
-    margin: 0 auto 1.5rem;
+    margin: 0 auto 2rem;
   }
 
   .ab-hero-lead {
@@ -1012,11 +1160,15 @@
   }
 
   .ab-certificates-strip {
-    gap: 0.85rem;
+    gap: 1rem;
   }
 
   .ab-certificate-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+  }
+  
+  .ab-guide-stat-value {
+    font-size: 1.8rem;
   }
 }
 
@@ -1029,7 +1181,7 @@
     padding-bottom: 40px;
   }
 
-  .ab-guide-portrait {
+  .ab-guide-portrait-wrap {
     max-width: 280px;
   }
 
@@ -1051,25 +1203,21 @@
 
   .ab-certificates-strip {
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.7rem;
+    gap: 0.85rem;
   }
 
   .ab-certificate-label {
-    font-size: 0.66rem;
+    font-size: 0.7rem;
   }
 
-  .ab-certificates-block {
-    padding: 1.25rem 1rem;
+  .ab-certificates-block,
+  .ab-credentials-block {
+    padding: 1.25rem;
   }
 
   .ab-certificates-heading {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.35rem;
-  }
-
-  .ab-certificates-hint {
-    font-size: 0.68rem;
   }
 
   .ab-certificate-modal {
@@ -1107,8 +1255,8 @@
     border-radius: 18px;
   }
 
-  .ab-guide-portrait {
-    max-width: 240px;
+  .ab-guide-portrait-wrap {
+    max-width: 260px;
     border-radius: 18px;
   }
 
@@ -1125,37 +1273,10 @@
     font-size: 0.9rem;
   }
 
-  .ab-hero-caption strong {
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
-  }
-
-  .ab-hero-caption small {
-    font-size: 0.75rem;
-  }
-
   .ab-floating-brand {
     transform: scale(0.7);
     right: -10px;
     bottom: -15px;
-  }
-
-  .ab-floating-brand-inner {
-    padding: 0.6rem 1rem 0.6rem 0.7rem;
-    gap: 0.5rem;
-  }
-
-  .ab-floating-logo-frame {
-    width: 36px;
-    height: 36px;
-  }
-
-  .ab-floating-brand-name {
-    font-size: 0.7rem;
-  }
-
-  .ab-floating-brand-sub {
-    font-size: 0.48rem;
   }
 
   .ab-timeline {
@@ -1180,43 +1301,25 @@
     padding: 1.25rem 1.35rem;
   }
 
-  .ab-timeline-content h3 {
-    font-size: 1.15rem;
+  .ab-guide-stats {
+    gap: 0.5rem;
   }
 
-  .ab-mission-card,
-  .ab-value-card {
-    padding: 1.75rem 1.5rem;
+  .ab-guide-stat {
+    padding: 1rem 0.25rem;
   }
 
-  .ab-guide-tag {
-    top: 1rem;
-    left: 1rem;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.6rem;
+  .ab-guide-stat-value {
+    font-size: 1.5rem;
   }
 
-  .ab-quote {
-    font-size: 1.15rem;
-    padding: 1.15rem 1.25rem;
+  .ab-guide-stat-label {
+    font-size: 0.65rem;
   }
 
-  .ab-body-large {
-    font-size: 1.05rem !important;
-  }
-
-  .ab-cta {
-    padding: 4rem 0 5rem;
-  }
-
-  /* Certificates stack to 1 column for readability */
   .ab-certificates-strip {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .ab-certificate-img-wrap {
-    aspect-ratio: 4 / 3;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
   }
 
   .ab-certificate-label {
@@ -1224,8 +1327,8 @@
     -webkit-line-clamp: 3;
   }
 
-  .ab-certificate-modal-content {
-    border-radius: 12px;
+  .ab-cta {
+    padding: 4rem 0 5rem;
   }
 }
 
@@ -1237,7 +1340,7 @@
     border-radius: 14px;
   }
 
-  .ab-guide-portrait {
+  .ab-guide-portrait-wrap {
     max-width: 220px;
     border-radius: 14px;
   }
@@ -1248,32 +1351,28 @@
     bottom: -20px;
   }
 
-  .ab-hero-caption {
-    bottom: 0.75rem;
-    left: 0.75rem;
-    right: 0.75rem;
-  }
-
-  .ab-caption-mark {
-    width: 32px;
-    height: 32px;
-    font-size: 0.8rem;
-  }
-
   .ab-hero-copy h1 {
     font-size: 2rem;
   }
 
-  .ab-hero-lead {
-    font-size: 0.95rem;
+  .ab-certificates-strip {
+    grid-template-columns: 1fr;
   }
 
-  .ab-certificates-block {
-    padding: 1rem 0.85rem;
+  .ab-guide-stats {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
-  .ab-certificate-label {
-    font-size: 0.7rem;
+  .ab-guide-stat {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+  }
+
+  .ab-guide-stat-value {
+    margin-bottom: 0;
+    font-size: 1.8rem;
   }
 }
 
@@ -1289,7 +1388,8 @@
 
   .ab-hero-glow,
   .ab-floating-brand,
-  .ab-brand-orbit {
+  .ab-brand-orbit,
+  .ab-guide-glow {
     animation: none;
   }
 

@@ -7,22 +7,61 @@ import { images } from '../data/siteContent.js';
 import './About.css';
 
 /* -------------------------------------------------------------------------- */
-/* CERTIFICATES — 3 images (URL-encoded spaces)                                */
+/*  GUIDE DATA — All 9 certificates & credentials                             */
 /* -------------------------------------------------------------------------- */
 const CERTIFICATES = [
   {
-    title: 'AIWAA Certificate of Recognition',
+    title: 'All India Women Achievers recognition - 2026',
     image: '/images/certificates/AIWAA%20Certificate%20of%20Recognition.png',
   },
   {
-    title: 'Change Maker India',
+    title: '"AIWAA" - The dream trophy of pride',
+    image: '/images/certificates/AIIWAA%20Black%20and%20Gold%20Award%20Trophy.png',
+  },
+  {
+    title: '"Thara Sachin" - proudly recognised as "Changemaker of India"',
     image: '/images/certificates/Change%20Maker%20India%20Certificate.png',
   },
   {
-    title: 'Elegant World Record Achievement',
-    image:
-      '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
+    title: '"Thara Sachin" - "Prestigious World Record Achiever',
+    image: '/images/certificates/Elegant%20World%20Record%20Achievement%20Certificate.png',
   },
+  {
+    title: '"Thara Sachin" - She Inspires Global Achievement Award winner',
+    image: '/images/certificates/She%20Inspire%20Global%20Women%20Awards%20Plaque.png',
+  },
+  {
+    title: '"Bharat Glory Awards" recognises "Thara Sachin" as the "Outstanding Internationally certified Spiritual Master of the year"',
+    image: '/images/certificates/certificate1.jpeg',
+  },
+  {
+    title: '"Bharat Glory Awards" has certified "Thara Sachin"\'s Visionary skills and exemplary guidance',
+    image: '/images/certificates/certificate2.jpeg',
+  },
+  {
+    title: '"Thara Sachin" - Felicitated by Iconic TV show ("Kyunki saas bhi kabhi bahu thi") Bollywood actress Apara Mehta ji at SheInspire Awards',
+    image: '/images/certificates/issuecertificate.jpeg',
+  },
+  {
+    title: '"Thara Sachin" - Moment of Pride captured on Indias Prestigious only merit-based award platform by Twell media',
+    image: '/images/certificates/_NRN0707_resized.jpg.jpeg',
+  },
+];
+
+const CREDENTIALS = [
+  { icon: 'bi-patch-check-fill', text: 'Certified Reiki Grand Master' },
+  { icon: 'bi-patch-check-fill', text: 'Certified Pranic Healer' },
+  { icon: 'bi-patch-check-fill', text: 'Certified Magnified Healer' },
+  { icon: 'bi-patch-check-fill', text: 'Internationally Certified Advanced Theta Healer' },
+  { icon: 'bi-trophy-fill', text: 'All India Women Achiever Award Winner' },
+  { icon: 'bi-globe2', text: 'World Record Achiever in Spiritual Transformations' },
+  { icon: 'bi-star-fill', text: 'Change Maker India Award Winner' },
+];
+
+const STATS = [
+  { value: '19+', label: 'Years of Expertise' },
+  { value: '11,000+', label: 'Lives Transformed' },
+  { value: '100+', label: 'Lineages Mastered' },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -69,7 +108,7 @@ function Reveal({ children, delay = 0 }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* STATIC DATA                                                                */
+/* STATIC DATA (Mission, Values, Milestones)                                  */
 /* -------------------------------------------------------------------------- */
 const values = [
   {
@@ -330,20 +369,32 @@ export default function About() {
           </div>
         </section>
 
-        {/* ============================ GUIDE ============================== */}
-        <section className="ab-guide section-pad">
+        {/* ============================ GUIDE (NEW UPDATED SECTION) ============================== */}
+        <section className="ab-guide section-pad" style={{ background: 'var(--hm-bg-alt, #f3ede2)' }}>
           <div className="container">
             <div className="row align-items-center gy-5">
               <div className="col-lg-5">
                 <Reveal>
-                  <div className="ab-guide-portrait">
+                  <div className="ab-guide-portrait-wrap">
                     <img
                       src={images.portrait}
                       alt="TharaSachin MMJ"
                       className="ab-guide-portrait-img"
                     />
-
                     <div className="ab-guide-tag">YOUR GUIDE</div>
+                    <div className="ab-guide-glow" aria-hidden="true" />
+                  </div>
+                </Reveal>
+
+                {/* NEW MASSIVE STATS */}
+                <Reveal delay={120}>
+                  <div className="ab-guide-stats">
+                    {STATS.map((stat) => (
+                      <div className="ab-guide-stat" key={stat.label}>
+                        <span className="ab-guide-stat-value">{stat.value}</span>
+                        <span className="ab-guide-stat-label">{stat.label}</span>
+                      </div>
+                    ))}
                   </div>
                 </Reveal>
               </div>
@@ -354,39 +405,56 @@ export default function About() {
                     centered={false}
                     eyebrow="MEET YOUR GUIDE"
                     title="TharaSachin MMJ."
-                    text="Master Healer · Trigyojas Architect · 18+ years of practice"
+                    text="Master Healer · Trigyojas Architect · 19+ years of practice."
                   />
                 </Reveal>
 
                 <Reveal delay={150}>
-                  <p className="ab-body-large">
-                    TharaSachin's journey began not in a classroom, but in the
-                    quiet spaces between life's harder questions — the ones that
-                    don't have easy answers.
+                  <p className="ab-guide-intro">
+                    <mark className="ab-guide-highlight">19 years of solid expertise</mark>{' '}
+                    in holistic healing and spiritual teachings. She has transformed{' '}
+                    <strong>11,000+ lives</strong> through Trigyaans Tapowon's various
+                    healing programs.
                   </p>
-
-                  <p>
-                    What began as personal exploration grew into formal training
-                    in Reiki, Theta Healing, Pranic Healing, Past Life
-                    Regression, and Magnified Healing. Alongside these, an MBA
-                    from Bangalore University gave structure to the intuition.
+                  <p className="ab-guide-body">
+                    Chronic illness, broken relationships, financial stagnation,
+                    overcoming depression and anxiety — she didn't find answers in any
+                    single modality. She found them by going deeper than all of them.
                   </p>
-
-                  <p>
-                    The Trigyojas method emerged from years of one-to-one
-                    practice — refined through thousands of conversations, and
-                    shaped by the belief that real change must be gentle,
-                    grounded, and deeply human.
+                  <p className="ab-guide-body">
+                    After mastering <strong>100+ lineages</strong>, she has built the{' '}
+                    <strong>Trigyojas system</strong> — the one and only sequenced
+                    Root-cause Shift Consciousness method.
                   </p>
                 </Reveal>
 
-                {/* ============ CERTIFICATES ============ */}
+                {/* BOLD CREDENTIALS */}
+                <Reveal delay={170}>
+                  <div className="ab-credentials-block">
+                    <div className="ab-credentials-heading-wrap">
+                      <i className="bi bi-award-fill" aria-hidden="true" />
+                      <h3 className="ab-credentials-heading-title">
+                        CERTIFICATIONS & RECOGNITION
+                      </h3>
+                    </div>
+                    <ul className="ab-credentials-list">
+                      {CREDENTIALS.map((item) => (
+                        <li key={item.text} className="ab-credential-item">
+                          <i className={`bi ${item.icon}`} aria-hidden="true" />
+                          <span>{item.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Reveal>
+
+                {/* FULL CERTIFICATES GALLERY */}
                 <Reveal delay={180}>
                   <div className="ab-certificates-block">
                     <div className="ab-certificates-heading">
                       <span className="ab-certificates-eyebrow">
                         <i className="bi bi-award" aria-hidden="true" />
-                        RECOGNITION & CERTIFICATIONS
+                        AWARD GALLERY
                       </span>
                       <span className="ab-certificates-hint">
                         Click any to view full size
@@ -431,7 +499,7 @@ export default function About() {
                   </blockquote>
 
                   <Link to="/book" className="ab-text-link">
-                    Book a conversation
+                    Get to know the method
                     <i
                       className="bi bi-arrow-up-right ms-1"
                       aria-hidden="true"
