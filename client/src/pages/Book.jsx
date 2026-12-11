@@ -159,6 +159,15 @@ export default function Book() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (step === 2 && validateStep2()) {
       setStep(3);
+      
+      // Meta Pixel: Track that user reached the checkout step
+      if (window.fbq) {
+        window.fbq('track', 'InitiateCheckout', {
+          value: 199,
+          currency: 'INR',
+        });
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -202,6 +211,14 @@ export default function Book() {
       const data = await verifyRes.json();
       if (!verifyRes.ok || !data.success) {
         throw new Error(data.message || 'Payment verification failed');
+      }
+
+      // Meta Pixel: Track successful Purchase
+      if (window.fbq) {
+        window.fbq('track', 'Purchase', {
+          value: 199,
+          currency: 'INR',
+        });
       }
 
       setStatus('success');
@@ -330,7 +347,6 @@ export default function Book() {
       rzp.open();
     } catch (err) {
       console.error('Submit error:', err);
-      /* ---- Surface real error to user ---- */
       setError(
         err.message ||
           err.response?.data?.message ||
