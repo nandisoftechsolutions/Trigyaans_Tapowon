@@ -42,7 +42,7 @@ const CERTIFICATES = [
     image: '/images/certificates/issuecertificate.jpeg',
   },
   {
-    title: '"Thara Sachin" - Moment of Pride captured on Indias Prestigious only merit-based award platform by Twell media',
+    title: '"Thara Sachin" - Moment of Pride captured on India\'s Prestigious only merit-based award platform by Twell media',
     image: '/images/certificates/_NRN0707_resized.jpg.jpeg',
   },
 ];
