@@ -56,7 +56,8 @@ function MetaPixel() {
       s.parentNode.insertBefore(t, s);
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
 
-    window.fbq('init', '1710790637509221');
+    // UPDATED PIXEL ID HERE
+    window.fbq('init', '1070343082147423');
   }, []);
 
   // Track PageView on every route change (excluding admin routes)
